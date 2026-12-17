@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+# keys and issuer-only material never go into this repository
+*.pem
+*.key
+*.secret
+keys/
+# public test keys (Sigstore Rekor public keys) are allowed
+!tests/data/*_pub.pem

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aibom-n"
+version = "0.2.0.dev17"
+description = "AIBOM-N: slot-level (neuron/head/expert) AI bill of materials - reference implementation"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "ml_dtypes>=0.3", "pyarrow>=14", "blake3>=0.3", "cryptography>=41", "PyYAML>=6", "gguf>=0.10"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "cyclonedx-python-lib[json-validation]>=7"]
+
+[project.scripts]
+aibom-n = "aibom_n.cli:main"
+
+[tool.setuptools]
+packages = ["aibom_n", "aibom_n.readers"]

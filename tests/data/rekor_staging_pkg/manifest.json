@@ -1,0 +1,136 @@
+{
+  "model": {
+    "name": "HuggingFaceTB/SmolLM2-135M@93efa2f097 (AIBOM-N RKR1 test)",
+    "license": "apache-2.0",
+    "origin_hash": "541286fe262ed85d3c0cddbd489f732ae52593e9db61482465c4f055dda05d93",
+    "architecture": "llama",
+    "config_architectures": [
+      "LlamaForCausalLM"
+    ],
+    "dtypes": [
+      "BF16"
+    ],
+    "dtypes_core": [
+      "BF16"
+    ],
+    "n_params": 134515008
+  },
+  "profile": "generic",
+  "sketch": {
+    "alg": "rademacher-int8",
+    "seed": 2712686080,
+    "k": 32,
+    "scale": 32.0
+  },
+  "seal": null,
+  "origins": [
+    {
+      "ref": 0,
+      "name": "HuggingFaceTB/SmolLM2-135M@93efa2f097 (AIBOM-N RKR1 test)",
+      "origin_hash": "541286fe262ed85d3c0cddbd489f732ae52593e9db61482465c4f055dda05d93",
+      "license": "apache-2.0"
+    }
+  ],
+  "slots": {
+    "total": 46508,
+    "head": 270,
+    "kv": 90,
+    "ffn": 46080,
+    "tensor": 62,
+    "component": 6
+  },
+  "tensor_slots": {
+    "6917810498322825216": "model.layers.0.input_layernorm.weight",
+    "6917810498322825217": "model.layers.0.post_attention_layernorm.weight",
+    "6918091973299535872": "model.layers.1.input_layernorm.weight",
+    "6918091973299535873": "model.layers.1.post_attention_layernorm.weight",
+    "6918373448276246528": "model.layers.2.input_layernorm.weight",
+    "6918373448276246529": "model.layers.2.post_attention_layernorm.weight",
+    "6918654923252957184": "model.layers.3.input_layernorm.weight",
+    "6918654923252957185": "model.layers.3.post_attention_layernorm.weight",
+    "6918936398229667840": "model.layers.4.input_layernorm.weight",
+    "6918936398229667841": "model.layers.4.post_attention_layernorm.weight",
+    "6919217873206378496": "model.layers.5.input_layernorm.weight",
+    "6919217873206378497": "model.layers.5.post_attention_layernorm.weight",
+    "6919499348183089152": "model.layers.6.input_layernorm.weight",
+    "6919499348183089153": "model.layers.6.post_attention_layernorm.weight",
+    "6919780823159799808": "model.layers.7.input_layernorm.weight",
+    "6919780823159799809": "model.layers.7.post_attention_layernorm.weight",
+    "6920062298136510464": "model.layers.8.input_layernorm.weight",
+    "6920062298136510465": "model.layers.8.post_attention_layernorm.weight",
+    "6920343773113221120": "model.layers.9.input_layernorm.weight",
+    "6920343773113221121": "model.layers.9.post_attention_layernorm.weight",
+    "6920625248089931776": "model.layers.10.input_layernorm.weight",
+    "6920625248089931777": "model.layers.10.post_attention_layernorm.weight",
+    "6920906723066642432": "model.layers.11.input_layernorm.weight",
+    "6920906723066642433": "model.layers.11.post_attention_layernorm.weight",
+    "6921188198043353088": "model.layers.12.input_layernorm.weight",
+    "6921188198043353089": "model.layers.12.post_attention_layernorm.weight",
+    "6921469673020063744": "model.layers.13.input_layernorm.weight",
+    "6921469673020063745": "model.layers.13.post_attention_layernorm.weight",
+    "6921751147996774400": "model.layers.14.input_layernorm.weight",
+    "6921751147996774401": "model.layers.14.post_attention_layernorm.weight",
+    "6922032622973485056": "model.layers.15.input_layernorm.weight",
+    "6922032622973485057": "model.layers.15.post_attention_layernorm.weight",
+    "6922314097950195712": "model.layers.16.input_layernorm.weight",
+    "6922314097950195713": "model.layers.16.post_attention_layernorm.weight",
+    "6922595572926906368": "model.layers.17.input_layernorm.weight",
+    "6922595572926906369": "model.layers.17.post_attention_layernorm.weight",
+    "6922877047903617024": "model.layers.18.input_layernorm.weight",
+    "6922877047903617025": "model.layers.18.post_attention_layernorm.weight",
+    "6923158522880327680": "model.layers.19.input_layernorm.weight",
+    "6923158522880327681": "model.layers.19.post_attention_layernorm.weight",
+    "6923439997857038336": "model.layers.20.input_layernorm.weight",
+    "6923439997857038337": "model.layers.20.post_attention_layernorm.weight",
+    "6923721472833748992": "model.layers.21.input_layernorm.weight",
+    "6923721472833748993": "model.layers.21.post_attention_layernorm.weight",
+    "6924002947810459648": "model.layers.22.input_layernorm.weight",
+    "6924002947810459649": "model.layers.22.post_attention_layernorm.weight",
+    "6924284422787170304": "model.layers.23.input_layernorm.weight",
+    "6924284422787170305": "model.layers.23.post_attention_layernorm.weight",
+    "6924565897763880960": "model.layers.24.input_layernorm.weight",
+    "6924565897763880961": "model.layers.24.post_attention_layernorm.weight",
+    "6924847372740591616": "model.layers.25.input_layernorm.weight",
+    "6924847372740591617": "model.layers.25.post_attention_layernorm.weight",
+    "6925128847717302272": "model.layers.26.input_layernorm.weight",
+    "6925128847717302273": "model.layers.26.post_attention_layernorm.weight",
+    "6925410322694012928": "model.layers.27.input_layernorm.weight",
+    "6925410322694012929": "model.layers.27.post_attention_layernorm.weight",
+    "6925691797670723584": "model.layers.28.input_layernorm.weight",
+    "6925691797670723585": "model.layers.28.post_attention_layernorm.weight",
+    "6925973272647434240": "model.layers.29.input_layernorm.weight",
+    "6925973272647434241": "model.layers.29.post_attention_layernorm.weight",
+    "8070450527952961536": "model.embed_tokens.weight",
+    "8070450527952961537": "model.norm.weight"
+  },
+  "components": {
+    "spec": "aibom-n components 0.2",
+    "file": "components.json",
+    "count": 6,
+    "kinds": [
+      "config",
+      "generation_config",
+      "special_tokens",
+      "tokenizer_config",
+      "tokenizer_merges",
+      "tokenizer_vocab"
+    ],
+    "present": {
+      "remote_code": [],
+      "pickle": [],
+      "executable": [],
+      "auto_map": false
+    }
+  },
+  "spec": "aibom-n/0.2-draft",
+  "tool": "aibom-n 0.2.0.dev11",
+  "files": {
+    "components.json": "9f45d62f2a0f43933e807679c511776077427d41c90c00003e91b03410b5b0ab",
+    "ledger.parquet": "0725aa2f8d628f4602b2eb5ed2ba4faf0d591f8d66790d7bac246afd03678dfc"
+  },
+  "publisher_pubkey": "6f4486a730fa27cd278d6791078acd9ab812c2d256cdb00819a201ad867df11c",
+  "signature": {
+    "alg": "Ed25519",
+    "value": "149061e0d0e6d40e4bb944d346a0368b108feb74859f57de3dc4733c9acba3ef812bbb7861176e614e0ac84f6e594f616a54907382437851dcaea9658feb5003"
+  }
+}
