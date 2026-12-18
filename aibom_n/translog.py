@@ -9,8 +9,8 @@ manifest. A verifier who trusts the log key recomputes the leaf from the manifes
 checks the tree-head signature. A package re-signed by someone else is not in the log under that manifest; if it was
 entered too, `lookup` shows every issuer recorded for the same origin, earliest first.
 
-The log is a local directory here (entries.jsonl + sth.json). Publishing it (or bridging to Sigstore Rekor) is outside
-this version.
+The log is a local directory here (entries.jsonl + sth.json); hosting it is up to the operator. Entering a package in a
+public Sigstore Rekor log is a separate step, see rekor.py.
 """
 from __future__ import annotations
 

@@ -168,7 +168,9 @@ SmolLM2-135M (BF16, 46,502 slots) as the signed master. Details and reproduction
   head rescaling; version 2 (`--v2`) does.
 - The public sketch can be evaded by an attacker who knows its projection (changes inside its null space). The keyed
   sketch closes that gap for the issuer and for auditors it hands the seeds to; handing them over ends keyed
-  protection for that model. The transparency log is a local directory in this version (no Rekor bridge).
+  protection for that model.
+- The AIBOM-N transparency log (`log-append`) is a local directory kept by its operator, not a hosted service. Entering
+  a package in a public Rekor log is a separate, optional step (`rekor-submit`); `mint` and `log-append` do not do it.
 - Without `--model`, a skill card is tied to the package by per-layer unit counts only (`binding: layer_counts`): a same-shape
   fine-tune of the mapped model would pass. Pass `--model` to tie cards to the exact weights.
 - SSM channels (0x4): reserved; Mamba-style models still get tensor-level slots.
