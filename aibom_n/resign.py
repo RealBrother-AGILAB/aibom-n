@@ -69,7 +69,7 @@ def resign(src, out, key: Ed25519PrivateKey, expect_old_pubkey: str | None = Non
     body["resigned"] = {"previous_pubkey": old, "time": now(), "tool": f"aibom-n {__version__}"}
     body["publisher_pubkey"] = new
     body["signature"] = {"alg": "Ed25519", "value": key.sign(canonical(body)).hex()}
-    (out / MANIFEST).write_text(json.dumps(body, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out / MANIFEST).write_text(json.dumps(body, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     after = verify_package(out, new)
     if not after["ok"]:
         raise ResignError(f"{out}: re-signed package does not verify: {after}")

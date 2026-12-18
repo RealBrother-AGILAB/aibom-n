@@ -79,3 +79,16 @@ def key(tmp_path):
     from aibom_n.manifest import generate_key
     k = tmp_path / "pub.key"
     return k, generate_key(k)
+
+
+def cyclonedx_schema_error(bom, ver):
+    """Official schema check. cyclonedx-python-lib opens its schema files in the platform encoding: read them as UTF-8."""
+    import functools
+    import json
+
+    import pytest
+    v = pytest.importorskip("cyclonedx.validation.json")
+    from cyclonedx.schema import SchemaVersion
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(v, "open", functools.partial(open, encoding="utf-8"), raising=False)
+        return v.JsonStrictValidator(SchemaVersion.V1_6 if ver == "1.6" else SchemaVersion.V1_7).validate_str(json.dumps(bom))

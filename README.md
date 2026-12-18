@@ -29,7 +29,7 @@ pip install -e .            # Python >= 3.10
 pip install -e .[test]      # + pytest, CycloneDX schema validator
 ```
 
-Dependencies: numpy, ml_dtypes, pyarrow, blake3, cryptography, PyYAML; `gguf` for GGUF files. No torch
+Dependencies: numpy, scipy, ml_dtypes, pyarrow, blake3, cryptography, PyYAML, requests; `gguf` for GGUF files. No torch
 needed. Readable formats: safetensors (BF16 / F16 / F32 / FP8, single or sharded), GPTQ (2-8 bit, AutoGPTQ
 and AutoRound exports), AWQ (GEMM, 4 bit) and GGUF (all llama.cpp quant types, K- and I-quants included).
 

@@ -100,7 +100,7 @@ def test_recipe_is_signed_into_manifest(key, tmp_path):
     d = tmp_path / "m"
     _master().save(d)
     rec = {"tool": "llama.cpp", "commit": COMMIT, "outtype": "bf16", "qtype": "Q4_K_M", "threads": 2}
-    (tmp_path / "r.json").write_text(json.dumps(rec))
+    (tmp_path / "r.json").write_text(json.dumps(rec), encoding="utf-8")
     ops.mint(d, tmp_path / "p", key_path=k, quant_recipe=tmp_path / "r.json")
     assert read_manifest(tmp_path / "p")["quant_recipe"]["qtype"] == "Q4_K_M"
     assert verify_package(tmp_path / "p", pub)["ok"]

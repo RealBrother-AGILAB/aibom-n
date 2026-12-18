@@ -50,7 +50,7 @@ def lineage(pkg) -> dict:
         out["parameter_weighted_share"] = m["lineage_share"]
     lock = pkg / LOCK
     if lock.exists():
-        lk = json.loads(lock.read_text())
+        lk = json.loads(lock.read_text(encoding="utf-8"))
         out["assembly"] = {"mode": lk.get("deployment_mode"), "method": lk.get("merge_method"),
                            "attribution": lk.get("attribution")}
     return out
@@ -102,7 +102,7 @@ def _transparency(pkg: Path) -> dict | None:
     f = pkg / "transparency.json"
     if not f.exists():
         return None
-    t = json.loads(f.read_text())
+    t = json.loads(f.read_text(encoding="utf-8"))
     leaf, sth = t.get("leaf") or {}, t.get("sth") or {}
     return {"logged_at": leaf.get("time"), "index": t.get("index"), "tree_size": sth.get("size"),
             "root": sth.get("root"), "log_pubkey": sth.get("log_pubkey")}

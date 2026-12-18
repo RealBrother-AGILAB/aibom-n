@@ -11,7 +11,7 @@ from aibom_n import ops
 from aibom_n.oms import oms_check, read_bundle
 from aibom_n.report import cyclonedx, model_meta, spdx3
 
-from conftest import tiny_llama
+from conftest import cyclonedx_schema_error, tiny_llama
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "taxonomy" / "aibom-n.md"
 NAME = "acme-lab/tiny-model@0123abcd45"
@@ -42,13 +42,13 @@ def _bundle(model_dir, out, skip=(), override=None):
     env = {"payload": base64.b64encode(json.dumps(st).encode()).decode(), "payloadType": "application/vnd.in-toto+json",
            "signatures": [{"sig": ""}]}
     Path(out).write_text(json.dumps({"mediaType": "application/vnd.dev.sigstore.bundle.v0.3+json",
-                                     "dsseEnvelope": env}))
+                                     "dsseEnvelope": env}), encoding="utf-8")
     return out
 
 
 def test_mint_records_weight_files_and_release(made):
     d, pkg, _ = made
-    m = json.loads((pkg / "manifest.json").read_text())
+    m = json.loads((pkg / "manifest.json").read_text(encoding="utf-8"))
     assert m["model"]["files"] == {"model.safetensors": _sha(d / "model.safetensors")}
     assert m["model"]["released"] == "2024-11-01"
 
@@ -84,7 +84,7 @@ def test_cyclonedx_g7_items(made, ver):
     assert led["type"] == "evidence" and led["hashes"][0]["content"] == _sha(pkg / "ledger.parquet")
     w = [x for x in c["components"] if x["bom-ref"] == "weights-model.safetensors"][0]
     assert w["hashes"][0]["content"] == _sha(d / "model.safetensors")
-    doc = {m.group(1) for line in DOC.read_text().splitlines() if (m := re.match(r"^\| `(aibom-n:[^`]+)` \|", line))}
+    doc = {m.group(1) for line in DOC.read_text(encoding="utf-8").splitlines() if (m := re.match(r"^\| `(aibom-n:[^`]+)` \|", line))}
     emitted = set()
 
     def walk(x):
@@ -95,10 +95,7 @@ def test_cyclonedx_g7_items(made, ver):
             [walk(v) for v in x]
     walk(bom)
     assert emitted <= doc, sorted(emitted - doc)
-    pytest.importorskip("cyclonedx.validation.json")
-    from cyclonedx.schema import SchemaVersion
-    from cyclonedx.validation.json import JsonStrictValidator
-    err = JsonStrictValidator(SchemaVersion.V1_6 if ver == "1.6" else SchemaVersion.V1_7).validate_str(json.dumps(bom))
+    err = cyclonedx_schema_error(bom, ver)
     assert err is None, err
 
 
@@ -120,7 +117,7 @@ def test_spdx3_structure(made):
     assert ci["specVersion"] == "3.0.1" and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", ci["created"])
     model = [e for e in by_type["ai_AIPackage"] if e["spdxId"].endswith("#model")][0]
     assert model["software_packageVersion"] == "0123abcd45" and model["releaseTime"] == "2024-11-01T00:00:00Z"
-    assert model["verifiedUsing"][0]["hashValue"] == json.loads((pkg / "manifest.json").read_text())["model"]["origin_hash"]
+    assert model["verifiedUsing"][0]["hashValue"] == json.loads((pkg / "manifest.json").read_text(encoding="utf-8"))["model"]["origin_hash"]
     props = {p["extension_cdxPropName"] for p in model["extension"][0]["extension_cdxProperty"]}
     assert "aibom-n:ledger_sha256" in props and "aibom-n:n_params" in props
     rels = {r["relationshipType"]: r for r in by_type["Relationship"]}
@@ -153,7 +150,7 @@ def test_oms_consistent_and_names_changed_file(made, tmp_path):
     r = oms_check(sig, pkg, pub, model_dir=d)
     assert r["verdict"] == "consistent" and not r["problems"], r["problems"]
     cfg = d / "config.json"
-    cfg.write_text(cfg.read_text().replace("{", '{"note": "x", ', 1))
+    cfg.write_text(cfg.read_text(encoding="utf-8").replace("{", '{"note": "x", ', 1), encoding="utf-8")
     r = oms_check(sig, pkg, pub, model_dir=d)
     assert r["verdict"] == "inconsistent" and r["problem_files"] == ["config.json"]
 
@@ -176,7 +173,7 @@ def test_oms_unsigned_ledger_file(made, tmp_path):
 def test_oms_rejects_other_statements(tmp_path):
     st = {"_type": "https://in-toto.io/Statement/v1", "predicateType": "https://slsa.dev/provenance/v1", "predicate": {}}
     env = {"payload": base64.b64encode(json.dumps(st).encode()).decode(), "payloadType": "application/vnd.in-toto+json"}
-    (tmp_path / "x.sig").write_text(json.dumps({"dsseEnvelope": env}))
+    (tmp_path / "x.sig").write_text(json.dumps({"dsseEnvelope": env}), encoding="utf-8")
     with pytest.raises(ValueError):
         read_bundle(tmp_path / "x.sig")
 

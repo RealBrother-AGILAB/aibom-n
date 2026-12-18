@@ -38,7 +38,7 @@ def test_from_mergekit_layer_level_and_cyclonedx(tmp_path):
     cfg = {"merge_method": "passthrough", "slices": [
         {"sources": [{"model": "org/A", "layer_range": [0, 3]}]},
         {"sources": [{"model": "org/B", "layer_range": [0, 1]}]}]}
-    (tmp_path / "m.yaml").write_text(yaml.safe_dump(cfg))
+    (tmp_path / "m.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
     r = from_mergekit(tmp_path / "m.yaml", tmp_path / "pkg", licenses={"org/A": "Apache-2.0", "org/B": "llama3"})
     assert r["ledger_level"] == "layer" and r["lineage_share"] == {"org/A": 0.75, "org/B": 0.25}
     lin = lineage(tmp_path / "pkg")
@@ -68,7 +68,7 @@ def test_cli_end_to_end(llama_dir, tmp_path, capsys):
     main(["diff", str(llama_dir), str(llama_dir)])
     assert "IDENTICAL" in capsys.readouterr().out
     main(["export", str(pkg), "-o", str(tmp_path / "bom.json")])
-    assert json.loads((tmp_path / "bom.json").read_text())["specVersion"] == "1.6"
+    assert json.loads((tmp_path / "bom.json").read_text(encoding="utf-8"))["specVersion"] == "1.6"
     main(["audit", str(pkg), "--model", str(llama_dir), "--pubkey", pub])
     out = capsys.readouterr().out
     assert "Tier 1  package OK" in out and "Tier 2  exact" in out

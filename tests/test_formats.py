@@ -149,7 +149,7 @@ def test_packed_int4_dequant_and_verify(tmp_path, key, method):
     save_safetensors(out, d / "model.safetensors")
     cfg = dict(ck.config, quantization_config={"quant_method": method, "bits": 4, "group_size": group,
                                                 "version": "gemm"})
-    (d / "config.json").write_text(json.dumps(cfg))
+    (d / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
     m = open_model(d)
     assert isinstance(m, PackedCheckpoint) and m.method == method
     for n, e in expect.items():

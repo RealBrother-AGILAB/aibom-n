@@ -18,7 +18,7 @@ NAME_RE = re.compile(r"^aibom-n(:[A-Za-z0-9_\- ]+)+$")    # segments: ASCII alnu
 
 def doc_names() -> set[str]:
     out = set()
-    for line in DOC.read_text().splitlines():
+    for line in DOC.read_text(encoding="utf-8").splitlines():
         m = re.match(r"^\| `(aibom-n:[^`]+)` \|", line)
         if m:
             out.add(m.group(1))

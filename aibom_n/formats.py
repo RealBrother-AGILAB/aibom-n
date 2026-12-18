@@ -66,7 +66,7 @@ def _quant_config(ck: Checkpoint) -> dict:
         if extra is not None:
             qc = {**extra, **qc}
         elif fp is not None and fp.exists():
-            qc = {**json.loads(fp.read_text()), **qc}
+            qc = {**json.loads(fp.read_text(encoding="utf-8")), **qc}
     return qc
 
 

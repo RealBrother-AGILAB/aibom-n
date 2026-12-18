@@ -8,6 +8,7 @@ import pytest
 
 from aibom_n import ops
 from aibom_n.report import cyclonedx
+from conftest import cyclonedx_schema_error
 from test_canonical import _master, _tied
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "taxonomy" / "aibom-n.md"
@@ -15,7 +16,7 @@ NAME_RE = re.compile(r"^aibom-n(:[A-Za-z0-9_\- ]+)+$")
 
 
 def _doc_names():
-    return {m.group(1) for line in DOC.read_text().splitlines()
+    return {m.group(1) for line in DOC.read_text(encoding="utf-8").splitlines()
             if (m := re.match(r"^\| `(aibom-n:[^`]+)` \|", line))}
 
 
@@ -54,10 +55,7 @@ def test_export_names_documented_and_schema_valid(pkgs, ver):
     assert emitted and emitted <= _doc_names(), sorted(emitted - _doc_names())
     assert "aibom-n:slots:total" in emitted and not any(n.startswith("aibom-n:slots.") for n in emitted)
     assert bom["metadata"]["component"]["licenses"] == [{"license": {"id": "Apache-2.0"}}]
-    pytest.importorskip("cyclonedx.validation.json")
-    from cyclonedx.schema import SchemaVersion
-    from cyclonedx.validation.json import JsonStrictValidator
-    err = JsonStrictValidator(SchemaVersion.V1_6 if ver == "1.6" else SchemaVersion.V1_7).validate_str(json.dumps(bom))
+    err = cyclonedx_schema_error(bom, ver)
     assert err is None, err
 
 

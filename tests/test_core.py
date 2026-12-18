@@ -103,9 +103,9 @@ def test_package_signature_and_tamper(llama_dir, key, tmp_path):
     # edit the manifest -> signature breaks
     t2 = tmp_path / "t2"
     shutil.copytree(pkg, t2)
-    m = json.loads((t2 / "manifest.json").read_text())
+    m = json.loads((t2 / "manifest.json").read_text(encoding="utf-8"))
     m["model"]["license"] = "MIT"
-    (t2 / "manifest.json").write_text(json.dumps(m))
+    (t2 / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
     assert not verify_package(t2, pub)["signature_valid"]
     # smuggle an extra file in
     t3 = tmp_path / "t3"

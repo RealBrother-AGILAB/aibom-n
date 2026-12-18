@@ -34,7 +34,7 @@ def _sha256(p: Path) -> str:
 def read_bundle(sig) -> dict:
     """Signed statement of an OMS signature file (not verified here). Returns subject, predicate type and
     {file name: (algorithm, digest)}."""
-    b = json.loads(Path(sig).read_text())
+    b = json.loads(Path(sig).read_text(encoding="utf-8"))
     env = b.get("dsseEnvelope") or b
     if env.get("payloadType") != "application/vnd.in-toto+json":
         raise ValueError(f"{sig}: not a DSSE envelope over an in-toto statement")

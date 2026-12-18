@@ -46,9 +46,9 @@ def model_dir(tmp_path, tensors, qc=None, extra=None):
     cfg = {"model_type": "llama", "num_hidden_layers": 1}
     if qc is not None:
         cfg["quantization_config"] = qc
-    (tmp_path / "config.json").write_text(json.dumps(cfg))
+    (tmp_path / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
     for k, v in (extra or {}).items():
-        (tmp_path / k).write_text(json.dumps(v))
+        (tmp_path / k).write_text(json.dumps(v), encoding="utf-8")
     return tmp_path
 
 

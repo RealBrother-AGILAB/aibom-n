@@ -166,7 +166,7 @@ def append(log_dir, pkg, log_key_path) -> dict:
     key = load_key(log_key_path)
     log_pub = public_hex(key)
     leaf = leaf_for(pkg)
-    with open(log_dir / ENTRIES, "a", encoding="utf-8") as fh:
+    with open(log_dir / ENTRIES, "a", encoding="utf-8", newline="\n") as fh:
         fh.write(canonical_leaf(leaf).decode() + "\n")
     hashes = [leaf_hash(e) for e in _entries(log_dir)]
     size, idx = len(hashes), len(hashes) - 1
@@ -174,10 +174,10 @@ def append(log_dir, pkg, log_key_path) -> dict:
     t = now()
     sth = {"size": size, "root": rt.hex(), "time": t, "log_pubkey": log_pub,
            "signature": key.sign(_sth_body(size, rt, t, log_pub)).hex()}
-    (log_dir / STH).write_text(json.dumps(sth, indent=1), encoding="utf-8")
+    (log_dir / STH).write_text(json.dumps(sth, indent=1), encoding="utf-8", newline="\n")
     proof = {"format": FORMAT, "leaf": leaf, "index": idx, "audit_path": [h.hex() for h in audit_path(idx, hashes)],
              "sth": sth}
-    (pkg / TRANSPARENCY).write_text(json.dumps(proof, indent=1, ensure_ascii=False), encoding="utf-8")
+    (pkg / TRANSPARENCY).write_text(json.dumps(proof, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     return {"index": idx, "size": size, "root": rt.hex()}
 
 

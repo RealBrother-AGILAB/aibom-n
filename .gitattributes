@@ -1,0 +1,4 @@
+# Hashes and signatures cover file bytes: keep LF on every platform (no CRLF conversion on Windows checkouts)
+* text=auto eol=lf
+*.parquet binary
+*.safetensors binary

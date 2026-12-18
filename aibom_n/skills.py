@@ -48,8 +48,8 @@ def import_gm(gm_dir, pkg, key_path=None, model_dir=None, only_confirmed: bool =
               uris: bool = True) -> dict:
     """Turn a gmauto `aibom-n/` export into signed skill cards inside `pkg`."""
     gm_dir, pkg = Path(gm_dir), Path(pkg)
-    meta = json.loads((gm_dir / "gm_meta.json").read_text())
-    pools = json.loads((gm_dir / "gm_pools.json").read_text())["pools"]
+    meta = json.loads((gm_dir / "gm_meta.json").read_text(encoding="utf-8"))
+    pools = json.loads((gm_dir / "gm_pools.json").read_text(encoding="utf-8"))["pools"]
     bad = [f for f, h in meta.get("files_sha256", {}).items()
            if not (gm_dir / f).exists() or _sha_file(gm_dir / f) != h]
     if bad:
@@ -134,7 +134,7 @@ def import_gm(gm_dir, pkg, key_path=None, model_dir=None, only_confirmed: bool =
 
     (pkg / SKILL_DIR).mkdir(exist_ok=True)
     for c in cards:
-        (pkg / SKILL_DIR / f"{c['skill_id']}.skill.json").write_text(json.dumps(c, ensure_ascii=False, indent=1))
+        (pkg / SKILL_DIR / f"{c['skill_id']}.skill.json").write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     copied = []
     (pkg / ANNOT_DIR).mkdir(exist_ok=True)
     for f in ("gm_annotations.parquet", "gm_pools.json", "gm_meta.json", "gm_wiring.parquet"):
@@ -155,7 +155,7 @@ def list_cards(pkg) -> list[dict]:
     d = Path(pkg) / SKILL_DIR
     out = []
     for f in sorted(d.glob("*.skill.json")) if d.exists() else []:
-        c = json.loads(f.read_text())
+        c = json.loads(f.read_text(encoding="utf-8"))
         out.append({"skill_id": c["skill_id"], "function": c.get("function"), "layer": c.get("layer"),
                     "status": c.get("status"), "slots": c["units_ref"]["count"], "file": str(f)})
     return out

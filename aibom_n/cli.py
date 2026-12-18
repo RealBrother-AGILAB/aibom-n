@@ -77,7 +77,7 @@ def cmd_rotation_cosign(a):
         out = rotation_cosign(stmt, load_key(a.key))
     except ResignError as e:
         sys.exit(str(e))
-    Path(a.statement).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    Path(a.statement).write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(f"countersigned by the old key: {a.statement}")
 
 
@@ -234,10 +234,10 @@ def cmd_invariant(a):
         a.threshold = THRESHOLD_V2 if a.v2 else THRESHOLD
     def load(x):
         p = Path(x)
-        return from_json(json.loads(p.read_text())) if p.suffix == ".json" else fpf(open_model(p))
+        return from_json(json.loads(p.read_text(encoding="utf-8"))) if p.suffix == ".json" else fpf(open_model(p))
     fa = load(a.a)
     if a.out:
-        Path(a.out).write_text(json.dumps(to_json(fa)))
+        Path(a.out).write_text(json.dumps(to_json(fa)), encoding="utf-8", newline="\n")
     if a.b:
         r = distance(fa, load(a.b), detail=True)
         r.pop("per_matrix")
@@ -292,7 +292,7 @@ def cmd_verify(a):
     r = verify(a.model, a.package, a.pubkey, match=a.threshold, permutation=a.permutation,
                perm_table=bool(a.perm_out), **kw)
     if a.perm_out and "permutation" in r:
-        Path(a.perm_out).write_text(json.dumps(r["permutation"].pop("table"), indent=0), encoding="utf-8")
+        Path(a.perm_out).write_text(json.dumps(r["permutation"].pop("table"), indent=0), encoding="utf-8", newline="\n")
     pk = r["package"]
     sig = ("valid" if pk["signature_valid"] else "INVALID") if pk["signed"] else "unsigned"
     if pk["trusted_key"] is False:
@@ -358,7 +358,7 @@ def cmd_export(a):
         bom, label = cyclonedx(a.package, spec_version=a.spec_version, base_url=a.base_url), f"CycloneDX {a.spec_version}"
     text = json.dumps(bom, indent=2, ensure_ascii=False)
     if a.output:
-        Path(a.output).write_text(text)
+        Path(a.output).write_text(text, encoding="utf-8", newline="\n")
         print(f"{label} written to {a.output}")
     else:
         print(text)
@@ -489,7 +489,15 @@ def cmd_skills_list(a):
 
 
 
+def _safe_console() -> None:
+    """Escape characters the console code page lacks (e.g. cp949 on Korean Windows) instead of failing."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(errors="backslashreplace")
+
+
 def main(argv=None):
+    _safe_console()
     ap = argparse.ArgumentParser(prog="aibom-n", description="AIBOM-N: slot-level AI bill of materials")
     ap.add_argument("--version", action="version", version=f"aibom-n {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)

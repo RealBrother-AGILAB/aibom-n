@@ -18,13 +18,13 @@ def _hf_dir(d):
     vocab = {"a": 0, "b": 1, "ab": 2, "c": 3}
     added = [{"id": 4, "content": "<|im_start|>", "special": True}, {"id": 5, "content": "<|im_end|>", "special": True}]
     (d / "tokenizer.json").write_text(json.dumps({"model": {"type": "BPE", "vocab": vocab, "merges": ["a b"]},
-                                                  "added_tokens": added}))
-    (d / "vocab.json").write_text(json.dumps(vocab))
-    (d / "merges.txt").write_text("#version: 0.2\na b\n")
+                                                  "added_tokens": added}), encoding="utf-8")
+    (d / "vocab.json").write_text(json.dumps(vocab), encoding="utf-8")
+    (d / "merges.txt").write_text("#version: 0.2\na b\n", encoding="utf-8")
     (d / "tokenizer_config.json").write_text(json.dumps({
         "chat_template": TEMPLATE, "eos_token": "<|im_end|>", "pad_token": None, "model_max_length": 32768,
-        "added_tokens_decoder": {str(a["id"]): {"content": a["content"], "special": True} for a in added}}))
-    (d / "generation_config.json").write_text(json.dumps({"temperature": 0.7, "top_p": 0.8}))
+        "added_tokens_decoder": {str(a["id"]): {"content": a["content"], "special": True} for a in added}}), encoding="utf-8")
+    (d / "generation_config.json").write_text(json.dumps({"temperature": 0.7, "top_p": 0.8}), encoding="utf-8")
     return d
 
 
@@ -35,9 +35,9 @@ def _mut(src, dst, fn):
 
 
 def _edit_json(path, f):
-    o = json.loads(path.read_text())
+    o = json.loads(path.read_text(encoding="utf-8"))
     f(o)
-    path.write_text(json.dumps(o))
+    path.write_text(json.dumps(o), encoding="utf-8")
 
 
 def test_collect_kinds_and_same_dir_is_clean(tmp_path):
@@ -59,7 +59,7 @@ def test_collect_kinds_and_same_dir_is_clean(tmp_path):
                           str(9 - int(k)): v for k, v in o["added_tokens_decoder"].items()}))),
      ["special_tokens"], [], ["SPECIAL_TOKENS_CHANGED"]),
     ("M3", lambda d: (_edit_json(d / "config.json", lambda o: o.update(auto_map={"AutoModelForCausalLM": "modeling_x.X"})),
-                      (d / "modeling_x.py").write_text("import os\n")),
+                      (d / "modeling_x.py").write_text("import os\n", encoding="utf-8")),
      ["config"], ["remote_code:modeling_x.py"], ["REMOTE_CODE"]),
     ("M4", lambda d: (d / "pytorch_model.bin").write_bytes(b"\x80\x02not-really-a-model"),
      [], ["pickle:pytorch_model.bin"], ["PICKLE_PRESENT"]),
@@ -124,7 +124,7 @@ def test_gguf_metadata_components(tmp_path):
 def test_v2_ignores_representation_and_pad(tmp_path):
     d = _hf_dir(tmp_path / "m")
     base = C.collect_path(d)
-    stm = _mut(d, tmp_path / "stm", lambda x: (x / "special_tokens_map.json").write_text(json.dumps({"eos_token": "<|im_end|>"})))
+    stm = _mut(d, tmp_path / "stm", lambda x: (x / "special_tokens_map.json").write_text(json.dumps({"eos_token": "<|im_end|>"}), encoding="utf-8"))
     nodec = _mut(d, tmp_path / "nodec", lambda x: _edit_json(x / "tokenizer_config.json", lambda o: o.pop("added_tokens_decoder")))
     pad = _mut(d, tmp_path / "pad", lambda x: _edit_json(x / "tokenizer_config.json", lambda o: o.update(pad_token="<|im_start|>")))
     for c in (stm, nodec, pad):

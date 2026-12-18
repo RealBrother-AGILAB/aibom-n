@@ -154,7 +154,7 @@ def test_master_records_tie_flag(key, tmp_path):
     master.save(d)
     ops.mint(d, tmp_path / "p", key_path=k)
     import json
-    m = json.loads((tmp_path / "p" / "manifest.json").read_text())
+    m = json.loads((tmp_path / "p" / "manifest.json").read_text(encoding="utf-8"))
     assert m["model"]["tie_word_embeddings"] is True
 
 

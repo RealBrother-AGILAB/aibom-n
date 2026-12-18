@@ -64,7 +64,7 @@ def build(tmp, rng):
         d = tmp / name
         d.mkdir()
         write_st(d / "model.safetensors", {**common, **extra})
-        (d / "config.json").write_text(json.dumps({**cfg, **({"quantization_config": qc} if qc else {})}))
+        (d / "config.json").write_text(json.dumps({**cfg, **({"quantization_config": qc} if qc else {})}), encoding="utf-8")
         out[name] = d
     return out
 

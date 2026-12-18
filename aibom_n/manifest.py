@@ -96,7 +96,7 @@ def write_manifest(pkg: Path, manifest: dict, key: Ed25519PrivateKey | None) -> 
     if key is not None:
         manifest["publisher_pubkey"] = public_hex(key)
         manifest["signature"] = {"alg": "Ed25519", "value": key.sign(canonical(manifest)).hex()}
-    (pkg / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    (pkg / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8", newline="\n")
     return manifest
 
 

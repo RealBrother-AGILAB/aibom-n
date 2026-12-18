@@ -40,14 +40,14 @@ def write_dir(d: Path, uids: np.ndarray, sk: np.ndarray, origin: str, k: int) ->
     d.mkdir(parents=True, exist_ok=True)
     np.save(d / SKETCH_FILE, np.ascontiguousarray(sk, dtype=np.int8), allow_pickle=False)
     np.save(d / UIDS_FILE, np.ascontiguousarray(uids, dtype=np.uint64), allow_pickle=False)
-    (d / META_FILE).write_text(json.dumps({"format": FORMAT, "origin_hash": origin, "k": int(k), "n": int(len(uids))}))
+    (d / META_FILE).write_text(json.dumps({"format": FORMAT, "origin_hash": origin, "k": int(k), "n": int(len(uids))}), encoding="utf-8", newline="\n")
     return {"format": FORMAT, "k": int(k), "n": int(len(uids)),
             "sketch_sha256": _sha(d / SKETCH_FILE), "uids_sha256": _sha(d / UIDS_FILE)}
 
 
 def write_seeds(path: Path, origin: str, seeds: dict[int, bytes]) -> None:
     Path(path).write_text(json.dumps({"format": FORMAT, "origin_hash": origin,
-                                      "seeds": {str(int(u)): s.hex() for u, s in sorted(seeds.items())}}, indent=1))
+                                      "seeds": {str(int(u)): s.hex() for u, s in sorted(seeds.items())}}, indent=1), encoding="utf-8", newline="\n")
 
 
 def read_dir(d: Path, commitment: dict, seeds_file: Path | None = None):
@@ -61,7 +61,7 @@ def read_dir(d: Path, commitment: dict, seeds_file: Path | None = None):
     sk = np.load(d / SKETCH_FILE, allow_pickle=False)
     uids = np.load(d / UIDS_FILE, allow_pickle=False)
     seeds_file = Path(seeds_file) if seeds_file else d / SEEDS_FILE
-    sd = json.loads(seeds_file.read_text())
+    sd = json.loads(seeds_file.read_text(encoding="utf-8"))
     seeds = {int(u): bytes.fromhex(h) for u, h in sd["seeds"].items()}
     for u, s in seeds.items():
         if commitment.get("seed_commits", {}).get(str(u)) != seed_commit(s):

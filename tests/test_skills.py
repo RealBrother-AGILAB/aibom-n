@@ -33,13 +33,13 @@ def _gm_export(tmp_path, pkg, model_dir, foreign=False):
               "evidence": {"d_needle_top": 0.41}, "members_slot_uid": members},
              {"pool_id": "P-L01-digit", "layer": 1, "function": "digit", "size": 4, "status": "candidate",
               "evidence": {"d_needle_top": 0.03}, "members_slot_uid": ffn[8:12]}]
-    (d / "gm_pools.json").write_text(json.dumps({"spec": "test", "pools": pools}))
+    (d / "gm_pools.json").write_text(json.dumps({"spec": "test", "pools": pools}), encoding="utf-8")
     pq.write_table(pa.table({"slot_uid": np.array(sorted(ffn), dtype=np.uint64),
                              "gm_expr_usage_mean": np.ones(len(ffn), np.float32)}), d / "gm_annotations.parquet")
     weights = [{"file": f.name, "sha256": _sha(f)} for f in sorted(model_dir.glob("*.safetensors"))]
     meta = {"spec": "test", "gmauto": "0.4", "model": {"repo": "tiny", "revision": "x", "weights_sha256": weights},
             "files_sha256": {f: _sha(d / f) for f in ("gm_annotations.parquet", "gm_pools.json")}}
-    (d / "gm_meta.json").write_text(json.dumps(meta))
+    (d / "gm_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     return d, members
 
 
@@ -52,13 +52,13 @@ def test_import_cards_are_signed_and_tamper_evident(llama_dir, key, tmp_path):
     assert r["cards"] == 2 and r["confirmed"] == 1 and r["weights"]["checked"]
     assert verify_package(pkg, pub)["ok"]
     cards = {c["skill_id"]: c for c in list_cards(pkg)}
-    card = json.loads(open(cards["P-L01-paren"]["file"]).read())
+    card = json.loads(open(cards["P-L01-paren"]["file"], encoding="utf-8").read())
     assert card["units_ref"]["slot_uids"] == members and len(card["units_ref"]["uris"]) == 8
     assert ops.verify(llama_dir, pkg, pub)["verdict"] == "exact"      # cards do not disturb verification
     f = pkg / "skills" / "P-L01-paren.skill.json"                       # swap a member -> signature catches it
-    c = json.loads(f.read_text())
+    c = json.loads(f.read_text(encoding="utf-8"))
     c["units_ref"]["slot_uids"][0] = c["units_ref"]["slot_uids"][1]
-    f.write_text(json.dumps(c))
+    f.write_text(json.dumps(c), encoding="utf-8")
     assert not verify_package(pkg, pub)["ok"]
 
 
@@ -77,9 +77,9 @@ def test_import_refuses_foreign_slots_wrong_weights_and_edited_map(llama_dir, ke
     b = bytearray(w.read_bytes()); b[-1] ^= 1; w.write_bytes(bytes(b))
     with pytest.raises(ValueError, match="weights differ"):
         import_gm(gm, pkg, key_path=k, model_dir=other)
-    p = json.loads((gm / "gm_pools.json").read_text())
+    p = json.loads((gm / "gm_pools.json").read_text(encoding="utf-8"))
     p["pools"][0]["status"] = "confirmed!"
-    (gm / "gm_pools.json").write_text(json.dumps(p))
+    (gm / "gm_pools.json").write_text(json.dumps(p), encoding="utf-8")
     with pytest.raises(ValueError, match="do not match gm_meta"):
         import_gm(gm, pkg, key_path=k)
 
@@ -106,13 +106,13 @@ def test_import_refuses_a_map_of_a_different_model_with_overlapping_addresses(ll
     t = pq.read_table(gm / "gm_annotations.parquet")
     half = t.slice(0, t.num_rows // 2)                                   # "model" with half the FFN width in layer 1
     pq.write_table(half, gm / "gm_annotations.parquet")
-    meta = json.loads((gm / "gm_meta.json").read_text())
+    meta = json.loads((gm / "gm_meta.json").read_text(encoding="utf-8"))
     meta["files_sha256"]["gm_annotations.parquet"] = _sha(gm / "gm_annotations.parquet")
-    (gm / "gm_meta.json").write_text(json.dumps(meta))
+    (gm / "gm_meta.json").write_text(json.dumps(meta), encoding="utf-8")
     with pytest.raises(ValueError, match="does not cover this package"):
         import_gm(gm, pkg, key_path=k)
     shutil.rmtree(gm)
     gm, _ = _gm_export(tmp_path, pkg, llama_dir)
     r = import_gm(gm, pkg, key_path=k, model_dir=llama_dir)
-    card = json.loads((pkg / "skills" / "P-L01-paren.skill.json").read_text())
+    card = json.loads((pkg / "skills" / "P-L01-paren.skill.json").read_text(encoding="utf-8"))
     assert r["weights"]["checked"] and card["source"]["binding"] == "weights"

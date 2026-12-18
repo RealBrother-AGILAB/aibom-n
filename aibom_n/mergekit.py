@@ -221,7 +221,7 @@ def from_mergekit(config_path, out, merged_model=None, source_dirs: dict[str, st
         "warnings": lin["warnings"],
     }
     import json
-    (pkg / LOCK).write_text(json.dumps(lock, indent=2))
+    (pkg / LOCK).write_text(json.dumps(lock, indent=2), encoding="utf-8", newline="\n")
     (pkg / "mergekit.yaml").write_bytes(raw)
     manifest = {
         "model": {"name": name or (Path(merged_model).name if merged_model else config_path.stem),

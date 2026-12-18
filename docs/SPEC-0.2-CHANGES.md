@@ -20,6 +20,14 @@ Added in 0.2.0.dev4:
   that change (shapes and dtypes are unchanged, so headers and offsets stay valid). Memory is bounded by the touched slot
   groups; a restore gives byte-identical shard files.
 
+Added in 0.2.0.dev23 (portability; no change to the package format, hashes or verdicts):
+
+- Text files are read and written as UTF-8 with LF line ends on every platform, so `skills`, `skills-import` and `export`
+  work on Windows with a non-UTF-8 code page. Characters the console cannot show are escaped instead of raising an error.
+- `scipy` (used by `verify --permutation`) and `requests` (used by the Rekor commands) are declared dependencies.
+- `.gitattributes` keeps LF in checkouts: a CRLF conversion changed the bytes of the signed test manifest.
+- `merges.txt` with CRLF line ends is compared with the merges in `tokenizer.json` like its LF form.
+
 Added in 0.2.0.dev12 (RKR1 R-3):
 
 - `rekor-submit` enters a package as a `dsse` entry by default: a DSSE envelope (payloadType

@@ -117,7 +117,7 @@ def collect(src) -> dict[str, dict]:
     vj = j("vocab.json") if "vocab.json" in fs else None
     mt = None
     if "merges.txt" in fs:
-        mt = [ln for ln in src.read("merges.txt").decode("utf-8").split("\n") if ln and not ln.startswith("#version")]
+        mt = [ln for ln in src.read("merges.txt").decode("utf-8").replace("\r\n", "\n").split("\n") if ln and not ln.startswith("#version")]
     if vocab is None and vj is not None:
         vocab, src_v = vj, ["vocab.json"]
     if merges is None and mt is not None:
@@ -414,12 +414,12 @@ def diff(parent: dict[str, dict], child: dict[str, dict], only: list[str] | None
 
 def write(pkg, comps: dict[str, dict]) -> None:
     Path(pkg, COMPONENTS_FILE).write_text(json.dumps({"spec": SPEC, "components": comps}, ensure_ascii=False,
-                                                     indent=1, sort_keys=True))
+                                                     indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
 
 def read(pkg) -> dict[str, dict] | None:
     p = Path(pkg, COMPONENTS_FILE)
-    return json.loads(p.read_text())["components"] if p.exists() else None
+    return json.loads(p.read_text(encoding="utf-8"))["components"] if p.exists() else None
 
 
 def load_any(x) -> dict[str, dict]:

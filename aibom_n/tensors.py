@@ -59,13 +59,13 @@ class Checkpoint:
             return [path]
         idx = path / "model.safetensors.index.json"
         if idx.exists():
-            weight_map = json.loads(idx.read_text())["weight_map"]
+            weight_map = json.loads(idx.read_text(encoding="utf-8"))["weight_map"]
             return sorted({path / v for v in weight_map.values()})
         return sorted(path.glob("*.safetensors"))
 
     def _load_config(self) -> dict:
         cfg = self.root / "config.json"
-        return json.loads(cfg.read_text()) if cfg.exists() else {}
+        return json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
 
     def names(self) -> list[str]:
         return sorted(self._index)
@@ -177,4 +177,4 @@ class DictCheckpoint:
         d.mkdir(parents=True, exist_ok=True)
         save_safetensors(self.tensors, d / "model.safetensors")
         if self.config:
-            (d / "config.json").write_text(json.dumps(self.config, indent=2))
+            (d / "config.json").write_text(json.dumps(self.config, indent=2), encoding="utf-8", newline="\n")

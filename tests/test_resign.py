@@ -63,7 +63,7 @@ def test_resign_refuses_tampered_or_wrong_key(two_keys, master_and_derived, tmp_
     key = load_key(new, b"correct horse battery")
     with pytest.raises(ResignError):
         resign(M, tmp_path / "x.aibom", key, expect_old_pubkey="00" * 32)
-    (M / "components.json").write_text((M / "components.json").read_text() + " ")
+    (M / "components.json").write_text((M / "components.json").read_text(encoding="utf-8") + " ", encoding="utf-8")
     with pytest.raises(ResignError):
         resign(M, tmp_path / "y.aibom", key)
     assert not (tmp_path / "y.aibom").exists()
@@ -72,7 +72,7 @@ def test_resign_refuses_tampered_or_wrong_key(two_keys, master_and_derived, tmp_
 def test_resign_drops_old_inclusion_proof(two_keys, master_and_derived, tmp_path):
     (old, _), (new, _) = two_keys
     _, M, _ = master_and_derived
-    (M / "transparency.json").write_text("{}")
+    (M / "transparency.json").write_text("{}", encoding="utf-8")
     resign(M, tmp_path / "M3.aibom", load_key(new, b"correct horse battery"))
     assert not (tmp_path / "M3.aibom" / "transparency.json").exists()
 

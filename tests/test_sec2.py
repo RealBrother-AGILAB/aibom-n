@@ -77,9 +77,9 @@ def test_log_accepts_genuine_and_rejects_resigned(tmp_path):
     r = translog.verify(a4c, log_pub, log)
     assert r["ok"] and r["issuer_conflict"] and not r["is_first_issuer"]
     # history rewrite is caught by consistency with the old tree head
-    lines = (log / translog.ENTRIES).read_text().splitlines()
+    lines = (log / translog.ENTRIES).read_text(encoding="utf-8").splitlines()
     lines[0] = lines[0].replace('"m"', '"x"')
-    (log / translog.ENTRIES).write_text("\n".join(lines) + "\n")
+    (log / translog.ENTRIES).write_text("\n".join(lines) + "\n", encoding="utf-8")
     r = translog.verify(pkg, log_pub, log)
     assert not r["ok"]
 

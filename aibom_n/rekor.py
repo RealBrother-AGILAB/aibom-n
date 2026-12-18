@@ -139,7 +139,7 @@ def submit(pkg, key_path, base: str = PUBLIC, confirm: bool = False, kind: str =
     uuid, entry = next(iter(r.json().items()))
     if "inclusionProof" not in entry.get("verification", {}):
         uuid, entry = get_entry(base, uuid=uuid)
-    (Path(pkg) / REKOR_FILE).write_text(json.dumps({"base": base, "uuid": uuid, "entry": entry}, indent=1))
+    (Path(pkg) / REKOR_FILE).write_text(json.dumps({"base": base, "uuid": uuid, "entry": entry}, indent=1), encoding="utf-8", newline="\n")
     return {"uuid": uuid, "log_index": entry["logIndex"]}
 
 
@@ -147,7 +147,7 @@ def verify_package(pkg, pub_pem: bytes) -> dict:
     """Check that the package's rekor.json is a valid entry for exactly this manifest and issuer key."""
     from .manifest import MANIFEST, read_manifest
     pkg = Path(pkg)
-    rec = json.loads((pkg / REKOR_FILE).read_text())
+    rec = json.loads((pkg / REKOR_FILE).read_text(encoding="utf-8"))
     r = verify_entry(rec["uuid"], rec["entry"], pub_pem)
     body = json.loads(base64.b64decode(rec["entry"]["body"]))
     spec = body.get("spec", {})

@@ -30,7 +30,7 @@ def _qc(ck: Checkpoint) -> dict:
     hq = (getattr(ck, "extra_json", None) or {}).get("hf_quant_config.json")
     p = ck.root / "hf_quant_config.json" if ck.root is not None else None
     if hq is None and p is not None and p.exists():
-        hq = json.loads(p.read_text())
+        hq = json.loads(p.read_text(encoding="utf-8"))
     if hq is not None:
         qc.setdefault("quant_algo", (hq.get("quantization") or {}).get("quant_algo"))
         qc.setdefault("producer", hq.get("producer"))

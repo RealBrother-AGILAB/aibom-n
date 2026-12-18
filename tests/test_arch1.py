@@ -138,7 +138,7 @@ def test_qwen35_layout(tmp_path, key):
     assert canonical.norm_scheme(ck)["offset"] == 1.0
     ck.save(tmp_path / "m")
     ops.mint(tmp_path / "m", tmp_path / "p", key_path=key[0])
-    m = json.loads((tmp_path / "p" / "manifest.json").read_text())
+    m = json.loads((tmp_path / "p" / "manifest.json").read_text(encoding="utf-8"))
     assert m["sketch"]["canonical"] == {"version": 1, "norm": "1+gamma"}
     assert ops.verify(tmp_path / "m", tmp_path / "p", key[1])["verdict"] == "exact"
 
@@ -230,7 +230,7 @@ def test_post_norm_turns_canonical_off(tmp_path, key):
     ck = DictCheckpoint(t, {**tiny_llama(bias=False).config, "model_type": "olmo2"})
     ck.save(tmp_path / "m")
     ops.mint(tmp_path / "m", tmp_path / "p", key_path=key[0])
-    m = json.loads((tmp_path / "p" / "manifest.json").read_text())
+    m = json.loads((tmp_path / "p" / "manifest.json").read_text(encoding="utf-8"))
     assert "version" not in m["sketch"]["canonical"] and "post-norm" in m["sketch"]["canonical"]["off"]
     v = ops.verify(tmp_path / "m", tmp_path / "p", key[1])
     assert v["verdict"] == "exact" and "canonical" not in v

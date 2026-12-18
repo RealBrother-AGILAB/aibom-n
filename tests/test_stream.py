@@ -51,7 +51,7 @@ class _Hub(SimpleHTTPRequestHandler):
 @pytest.fixture
 def hub(tmp_path, monkeypatch):
     tiny_llama(bias=True).save(tmp_path / "m")
-    (tmp_path / "m" / "tokenizer_config.json").write_text(json.dumps({"bos_token": "<s>", "eos_token": "</s>"}))
+    (tmp_path / "m" / "tokenizer_config.json").write_text(json.dumps({"bos_token": "<s>", "eos_token": "</s>"}), encoding="utf-8")
     srv = ThreadingHTTPServer(("127.0.0.1", 0), _Hub)
     srv.root = str(tmp_path)
     th = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -67,8 +67,8 @@ def test_stream_matches_local_copy(hub, key):
     ops.mint("hf:acme/tiny@main", hub / "stream", name="acme/tiny@0123456789", key_path=k)
     for f in ("ledger.parquet", "components.json"):
         assert (hub / "local" / f).read_bytes() == (hub / "stream" / f).read_bytes(), f
-    a = json.loads((hub / "local" / "manifest.json").read_text())["model"]
-    b = json.loads((hub / "stream" / "manifest.json").read_text())["model"]
+    a = json.loads((hub / "local" / "manifest.json").read_text(encoding="utf-8"))["model"]
+    b = json.loads((hub / "stream" / "manifest.json").read_text(encoding="utf-8"))["model"]
     assert a == b and a["files"]["model.safetensors"] == hashlib.sha256((hub / "m" / "model.safetensors").read_bytes()).hexdigest()
 
 
