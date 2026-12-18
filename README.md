@@ -42,10 +42,16 @@ and AutoRound exports), AWQ (GEMM, 4 bit) and GGUF (all llama.cpp quant types, K
 | `aibom-n rotation-cosign STMT --key OLD` / `rotation-verify STMT` | Countersign and check a key-rotation statement (old key and new key both sign the list of re-signed manifests) |
 | `aibom-n mint MODEL --key KEY` | Fingerprint every slot and record the non-weight parts, write a signed `.aibom/` package |
 | `aibom-n mint RELEASE --derived-from MASTER_PKG` | Sign a quantized release (GGUF/GPTQ/AWQ) and chain it to its master |
+| `aibom-n mint hf:owner/repo@rev --out PKG --key KEY` / `aibom-n verify hf:owner/repo@rev PKG` | Issue or check a ledger straight from the Hugging Face Hub with HTTP range requests, without storing the model: every file once for its SHA-256, every tensor in name order for the origin hash, then the tensors again for the fingerprints (about 3x the model size in traffic). The ledger equals the one a local copy gives |
+| `aibom-n plan MODEL` or `aibom-n plan hf:owner/repo@rev` | Slot layout (neurons, heads, KV groups, experts, router rows, tensors) and canonical-sketch scheme of a model; with `hf:` only the safetensors headers are read (no weights) |
 | `aibom-n verify MODEL PKG` | Check a checkpoint in any precision against a package: `exact`, `requantized`, `modified`, `partially_foreign`, `unrelated` |
+| `aibom-n verify MODEL PKG --permutation [--perm-out TABLE]` | First match re-ordered FFN neurons, query heads (inside their KV group), KV heads and MoE experts back to the recorded slots (exact fingerprint, then sketch with maximum-weight assignment); a function-preserving shuffle is then judged `exact_permuted` / `requantized_permuted` instead of `unrelated`. Sketch-stage groups get a p-value against a null measured between independently trained models |
+| `aibom-n requant-check RELEASE --master DIR --recipe R --llama-cpp DIR` (or `--ledger PKG`) | Rebuild the release from the master with the signed quantization recipe and compare tensor data block by block: `reproduced` or `deviated` with the differing neurons and heads (catches rounding-direction edits that stay within one quantization step) |
 | `aibom-n diff A B` | Slot-level change map between two checkpoints; flags localized edits |
 | `aibom-n from-mergekit CFG --out PKG` | Lineage from a mergekit YAML (slot-level if `--model` is given) |
-| `aibom-n export PKG -o bom.json [--spec-version 1.7]` | CycloneDX 1.6 or 1.7 JSON with pedigree and `aibom-n:` properties (names registered as a CycloneDX property taxonomy, see `docs/taxonomy/aibom-n.md`) |
+| `aibom-n export PKG -o bom.json [--spec-version 1.7] [--base-url URL]` | CycloneDX 1.6 or 1.7 JSON with pedigree and `aibom-n:` properties (names registered as a CycloneDX property taxonomy, see `docs/taxonomy/aibom-n.md`). Also manufacturer, version, purl, model card (architecture, parameter count) and `externalReferences` to the ledger files and transparency proof |
+| `aibom-n export PKG --format spdx3 -o pkg.spdx.json` | SPDX 3.0.1 JSON-LD: the model as an `ai_AIPackage`, ancestors / master via `descendantOf`, ledger files via `hasEvidence`, `aibom-n:` properties as a `CdxPropertiesExtension`. Passes the official SPDX 3.0.1 JSON schema and SHACL model (`spdx3-validate`) |
+| `aibom-n oms-check MODEL.sig PKG [--model DIR --oms-key KEY.pub]` | Match an OpenSSF model signature (`model-signing`, sigstore bundle) to the ledger file by file; the signature itself is verified by the `model-signing` library (optional dependency). Names every file that differs from the signed digest or the ledger record |
 | `aibom-n audit PKG [--model M]` | Tier 1 (package + bit-exact), Tier 2 (serving), Tier 3 (lineage, licences) |
 | `aibom-n inspect PKG --slot URI` | One slot's record |
 | `aibom-n components A B [--only KINDS] [--strict]` | Compare non-weight parts (tokenizer, special tokens, chat template, configs, code, pickle) of two model dirs, GGUF files or packages, with warning flags |
@@ -92,7 +98,12 @@ FP8 block / channel (native and compressed-tensors), NVFP4 (ModelOpt and compres
 Other tools can use the readers directly: `from aibom_n.readers import open_quantized`.
 
 Every parameter belongs to exactly one slot (tested). Supported layouts: Llama family (Llama, Mistral,
-Qwen2, SmolLM, OLMo2), per-expert MoE (OLMoE, Qwen2-MoE style, Mixtral, gpt-oss fused experts), GPT-NeoX (Pythia). Anything else
+Qwen2, Qwen3, SmolLM, Granite, OLMo2, Gemma, Qwen3.5 / Qwen3-Next with gated query heads under any `<prefix>.layers.N`),
+per-expert MoE (OLMoE, Qwen2-MoE style with its shared expert, Mixtral, gpt-oss fused experts), merged projections
+(GraniteMoE `input_linear`/`output_linear`, Phi-3 `qkv_proj`/`gate_up_proj`, split by a view into the same slots
+as the unmerged layout), GPT-NeoX (Pythia). The canonical sketch uses 1+gamma for zero-centred norms (Gemma,
+Qwen3-Next, Qwen3.5), the pre-feedforward norm for Gemma 2/3, and is switched off (and recorded so) for post-norm
+models such as OLMo-2. Anything else
 falls back to tensor-level slots.
 
 ## Measured results (real checkpoints)

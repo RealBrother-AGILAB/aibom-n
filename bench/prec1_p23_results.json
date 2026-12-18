@@ -1,0 +1,141 @@
+{
+ "master": {
+  "package": "qwen3-0.6b.aibom",
+  "mint_seconds": 44.1
+ },
+ "pairs": {
+  "FP8 native": {
+   "verdict": "requantized",
+   "compared_slots": 86803,
+   "matched_slots": 86803,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "low_energy_slots": 0,
+   "missing_slots": 0,
+   "extra_slots": 0,
+   "tied_head_absent": 0,
+   "derived_buffers_absent": 0,
+   "exact_slots": 115,
+   "match_share_core": 1.0,
+   "sketch_cosine_min": 0.9979,
+   "sketch_cosine_median": 0.9996,
+   "candidate_dtypes": [
+    "BF16",
+    "FP8_E4M3_BLOCK128x128"
+   ],
+   "seconds": 43.2,
+   "components_verdict": "changed",
+   "components_warnings": [
+    "GENCFG_CHANGED"
+   ],
+   "P-2": true,
+   "P-3": true
+  },
+  "FP8 CT channel": {
+   "verdict": "requantized",
+   "compared_slots": 86803,
+   "matched_slots": 86803,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "low_energy_slots": 0,
+   "missing_slots": 0,
+   "extra_slots": 0,
+   "tied_head_absent": 0,
+   "derived_buffers_absent": 0,
+   "exact_slots": 115,
+   "match_share_core": 1.0,
+   "sketch_cosine_min": 0.998,
+   "sketch_cosine_median": 0.9996,
+   "candidate_dtypes": [
+    "BF16",
+    "FP8_E4M3_CHANNEL"
+   ],
+   "seconds": 46.8,
+   "components_verdict": "changed",
+   "components_warnings": [],
+   "P-2": true,
+   "P-3": true
+  },
+  "FP8 CT block": {
+   "verdict": "requantized",
+   "compared_slots": 86802,
+   "matched_slots": 86802,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "low_energy_slots": 0,
+   "missing_slots": 0,
+   "extra_slots": 0,
+   "tied_head_absent": 1,
+   "derived_buffers_absent": 0,
+   "exact_slots": 114,
+   "match_share_core": 1.0,
+   "sketch_cosine_min": 0.9981,
+   "sketch_cosine_median": 0.9996,
+   "candidate_dtypes": [
+    "BF16",
+    "FP8_E4M3_BLOCK"
+   ],
+   "seconds": 30.4,
+   "components_verdict": "changed",
+   "components_warnings": [],
+   "P-2": true,
+   "P-3": true
+  },
+  "NVFP4 ModelOpt": {
+   "verdict": "requantized",
+   "compared_slots": 86802,
+   "matched_slots": 86802,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "low_energy_slots": 0,
+   "missing_slots": 0,
+   "extra_slots": 0,
+   "tied_head_absent": 1,
+   "derived_buffers_absent": 0,
+   "exact_slots": 114,
+   "match_share_core": 1.0,
+   "sketch_cosine_min": 0.9781,
+   "sketch_cosine_median": 0.9956,
+   "candidate_dtypes": [
+    "BF16",
+    "NVFP4"
+   ],
+   "seconds": 26.5,
+   "components_verdict": "changed",
+   "components_warnings": [
+    "SPECIAL_TOKENS_CHANGED"
+   ],
+   "P-2": true,
+   "P-3": true
+  },
+  "NVFP4 CT": {
+   "verdict": "requantized",
+   "compared_slots": 86803,
+   "matched_slots": 86803,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "low_energy_slots": 0,
+   "missing_slots": 0,
+   "extra_slots": 0,
+   "tied_head_absent": 0,
+   "derived_buffers_absent": 0,
+   "exact_slots": 115,
+   "match_share_core": 1.0,
+   "sketch_cosine_min": 0.9778,
+   "sketch_cosine_median": 0.9956,
+   "candidate_dtypes": [
+    "BF16",
+    "NVFP4"
+   ],
+   "seconds": 49.0,
+   "components_verdict": "changed",
+   "components_warnings": [
+    "SPECIAL_TOKENS_CHANGED"
+   ],
+   "P-2": true,
+   "P-3": true
+  }
+ },
+ "P-2": true,
+ "P-3": true
+}

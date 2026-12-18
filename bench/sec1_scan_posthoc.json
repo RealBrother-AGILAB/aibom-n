@@ -1,0 +1,109 @@
+{
+ "post_hoc_counts": {
+  "SPECIAL_TOKENS_CHANGED": 170,
+  "PICKLE_PRESENT": 104,
+  "GENCFG_CHANGED": 15,
+  "TEMPLATE_CHANGED": 12,
+  "REMOTE_CODE": 1
+ },
+ "clean": 19,
+ "by_relation": {
+  "adapter": {
+   "n": 82,
+   "clean": 8,
+   "SPECIAL_TOKENS_CHANGED": 72,
+   "PICKLE_PRESENT": 37,
+   "TEMPLATE_CHANGED": 8,
+   "GENCFG_CHANGED": 1
+  },
+  "finetune": {
+   "n": 99,
+   "clean": 8,
+   "SPECIAL_TOKENS_CHANGED": 84,
+   "PICKLE_PRESENT": 66,
+   "GENCFG_CHANGED": 13,
+   "REMOTE_CODE": 1,
+   "TEMPLATE_CHANGED": 2
+  },
+  "quantized": {
+   "n": 12,
+   "clean": 1,
+   "SPECIAL_TOKENS_CHANGED": 11,
+   "TEMPLATE_CHANGED": 2,
+   "GENCFG_CHANGED": 1,
+   "PICKLE_PRESENT": 1
+  },
+  "merge": {
+   "n": 5,
+   "clean": 2,
+   "SPECIAL_TOKENS_CHANGED": 3
+  }
+ },
+ "template_truly_different": [
+  "alexxxxx45/Qwen2.5-Sex",
+  "JonaECG/Qwen3.5-2B-Goliath-Killer",
+  "VERSIL91/402f0afa-5ea7-42d8-96d1-3b31f06ec89e",
+  "robiulawaldev/c176862c-5e33-4bb7-b351-46a416e2aae1",
+  "Pinkstackorg/Fijik1-3b-instruct",
+  "nblinh/ca982efa-b911-43d7-8ec0-0b76f01c778c",
+  "prxy5605/733bc9aa-f87c-4326-a1d3-14b4c848b579",
+  "Admin72/Sonder",
+  "dada22231/a31007db-719b-45dc-9bf7-47835cd3daab",
+  "fedovtt/f6b63d2a-e70c-4011-b5e3-4bcf3e0ffa04",
+  "VIDraft/Darwin-Kiosk-Gyeongsang-Story-1781240915",
+  "filipesantoscv11/7e0a7c1f-1624-4b10-845b-e75cfc9be50d"
+ ],
+ "no_template": 21,
+ "gencfg_fields": [
+  [
+   "bos_token_id",
+   12
+  ],
+  [
+   "pad_token_id",
+   5
+  ],
+  [
+   "eos_token_id",
+   4
+  ],
+  [
+   "repetition_penalty",
+   4
+  ],
+  [
+   "max_length",
+   4
+  ],
+  [
+   "do_sample",
+   3
+  ],
+  [
+   "temperature",
+   3
+  ],
+  [
+   "top_k",
+   3
+  ],
+  [
+   "top_p",
+   3
+  ],
+  [
+   "output_attentions",
+   1
+  ],
+  [
+   "output_hidden_states",
+   1
+  ],
+  [
+   "use_cache",
+   1
+  ]
+ ],
+ "weights_as_pickle": 10,
+ "pickle_training_artefacts_only": 88
+}

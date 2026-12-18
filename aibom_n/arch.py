@@ -6,6 +6,10 @@ from one or more tensors. This keeps extraction vectorised (one matrix per group
 
 Supported layouts (v0.2): Llama family (Llama, Mistral, Qwen2, SmolLM, OLMo2),
 MoE with per-expert MLPs (OLMoE, Qwen2-MoE, Mixtral), GPT-NeoX (Pythia).
+dev21 (ARCH1): any `<prefix>.layers.N` prefix (e.g. Qwen3.5 `model.language_model.layers.N`), attention with a
+per-head output gate (q_proj rows = 2 x heads x head_dim, Qwen3-Next / Qwen3.5), the Qwen2-MoE shared expert (one
+FFN group in block 0xFFFF), config fields under text_config, and merged tensors (GraniteMoE, Phi-3) through
+readers.merged.MergedView.
 Every tensor not claimed by a slot falls back to a TENSOR slot, so a ledger
 always covers 100% of parameters.
 """
@@ -118,6 +122,20 @@ class Plan:
 _LAYER_RE = re.compile(r"\.layers\.(\d+)\.")
 
 
+_PREFIXES = ("model.layers", "model.language_model.layers", "language_model.model.layers",
+             "model.text_model.layers", "transformer.layers")
+
+
+def _prefix(nameset: set[str], layer: int) -> str:
+    """`<prefix>.layers.N` of the decoder layer N (the main stack; side stacks such as Qwen3.5 mtp.layers stay
+    TENSOR slots)."""
+    for pre in _PREFIXES:
+        head = f"{pre}.{layer}."
+        if any(n.startswith(head) for n in nameset):
+            return f"{pre}.{layer}"
+    return f"model.layers.{layer}"
+
+
 def _layer_of(name: str) -> int:
     m = _LAYER_RE.search(name)
     return int(m.group(1)) if m else GLOBAL_LAYER
@@ -135,6 +153,11 @@ def _with_bias(ckpt: Checkpoint, weight: str, width: int) -> list[Part]:
     return parts
 
 
+def text_config(cfg: dict) -> dict:
+    """Multimodal configs keep the language model's fields under text_config."""
+    return {**(cfg.get("text_config") or {}), **{k: v for k, v in cfg.items() if k != "text_config"}}
+
+
 def _heads(cfg: dict, hidden: int) -> tuple[int, int, int]:
     nh = cfg.get("num_attention_heads")
     nkv = cfg.get("num_key_value_heads") or nh
@@ -148,7 +171,10 @@ def _plan_llama_attn(ckpt: Checkpoint, prefix: str, layer: int, cfg: dict) -> li
     q = f"{prefix}.self_attn.q_proj.weight"
     hidden = ckpt.shape(q)[1]
     nh, nkv, hd = _heads(cfg, hidden)
-    head_parts = _with_bias(ckpt, q, hd) + [Part(f"{prefix}.self_attn.o_proj.weight", 1, hd)]
+    qw = hd
+    if ckpt.shape(q)[0] == 2 * nh * hd:     # per-head output gate stored after each head's query (Qwen3-Next/3.5)
+        qw = 2 * hd
+    head_parts = _with_bias(ckpt, q, qw) + [Part(f"{prefix}.self_attn.o_proj.weight", 1, hd)]
     sinks = f"{prefix}.self_attn.sinks"                 # gpt-oss: one attention-sink logit per query head
     if sinks in ckpt and tuple(ckpt.shape(sinks)) == (nh,):
         head_parts.append(Part(sinks, 0, 1))
@@ -178,7 +204,7 @@ def _router_group(ckpt: Checkpoint, layer: int, name: str) -> SlotGroup:
 
 def plan(ckpt: Checkpoint) -> Plan:
     names = ckpt.names()
-    cfg = ckpt.config
+    cfg = text_config(ckpt.config)
     nameset = set(names)
     groups: list[SlotGroup] = []
 
@@ -198,7 +224,7 @@ def plan(ckpt: Checkpoint) -> Plan:
                                      f"{p}.mlp.dense_4h_to_h.weight"))
             continue
 
-        p = f"model.layers.{L}"
+        p = _prefix(nameset, L)
         if f"{p}.self_attn.q_proj.weight" in nameset:
             groups += _plan_llama_attn(ckpt, p, L, cfg)
         if f"{p}.mlp.gate_proj.weight" in nameset:
@@ -217,6 +243,10 @@ def plan(ckpt: Checkpoint) -> Plan:
             for rn in (f"{p}.mlp.gate.weight", f"{p}.mlp.router.weight"):     # OLMoE / Qwen-MoE, gpt-oss
                 if rn in nameset:
                     groups.append(_router_group(ckpt, L, rn))
+            sp = f"{p}.mlp.shared_expert"             # Qwen2-MoE: always-on shared expert, block 0xFFFF (dev21)
+            if f"{sp}.up_proj.weight" in nameset:
+                groups.append(_ffn_group(ckpt, L, f"{sp}.gate_proj.weight", f"{sp}.up_proj.weight",
+                                         f"{sp}.down_proj.weight"))
             continue
         # Mixtral style
         experts = sorted({int(m.group(1)) for n in names

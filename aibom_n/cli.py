@@ -90,11 +90,86 @@ def cmd_rotation_verify(a):
     sys.exit(0 if r["ok"] else 2)
 
 
+def _recipe_from(a):
+    if a.recipe:
+        return a.recipe
+    if a.ledger:
+        from .manifest import read_manifest, verify_package
+        chk = verify_package(a.ledger, a.pubkey)
+        if not chk["ok"]:
+            sys.exit(f"ledger {a.ledger} does not verify against the given key")
+        rec = read_manifest(a.ledger).get("quant_recipe")
+        if not rec:
+            sys.exit(f"ledger {a.ledger} records no quantization recipe")
+        return rec
+    sys.exit("give --recipe FILE or --ledger PKG --pubkey HEX")
+
+
+def cmd_requant_build(a):
+    from .requant import build
+    r = build(a.master, _recipe_from(a), a.llama_cpp, a.out, a.tmp, a.imatrix)
+    print(json.dumps(r, indent=2) if a.json else f"rebuilt {a.out}: {r}")
+
+
+def cmd_oms_check(a):
+    from .oms import oms_check
+    r = oms_check(a.signature, a.package, a.pubkey, a.model, a.oms_key, a.oms_cert)
+    if a.json:
+        print(json.dumps(r, indent=2))
+    else:
+        s = r["oms_signature"]
+        lines = [f"verdict   {r['verdict'].upper()}",
+                 f"ledger    {r['model']}: signature {'valid' if r['ledger_signature'].get('signature_valid') else 'INVALID'}"
+                 + ("" if r["ledger_signature"].get("trusted_key") is not False else " (UNTRUSTED KEY)"),
+                 "oms sig   " + ("not checked" + (f" ({s['error']})" if s.get("error") else "") if not s["checked"]
+                                 else f"{'valid' if s['valid'] else 'INVALID'} ({s['method']})"
+                                 + (f": {s['error']}" if s.get("error") else "")),
+                 f"files     {r['oms']['files_signed']} signed; {len(r['unledgered_signed_files'])} signed but not in the ledger"]
+        w = r.get("weights_by_origin_hash")
+        if w:
+            lines.append("weights   " + (f"origin hash {'matches' if w['match'] else 'DIFFERS'} ({', '.join(w['files'])})"
+                                         if w.get("checked") else "origin hash not checked (no model directory)"))
+        for p in r["problems"]:
+            lines.append(f"PROBLEM   {p['file']}: {p['issue']}")
+        print("\n".join(lines))
+    sys.exit(0 if r["verdict"] == "consistent" else 3)
+
+
+def cmd_requant_check(a):
+    from .requant import RecipeError, check
+    try:
+        r = check(a.release, a.master, _recipe_from(a), a.llama_cpp, a.tmp, a.imatrix)
+    except RecipeError as e:
+        sys.exit(f"cannot check: {e}")
+    if a.json:
+        print(json.dumps(r, indent=2))
+    else:
+        s = r["slots"]
+        lines = [f"verdict   {r['verdict'].upper()}",
+                 f"recipe    {r['recipe']['tool']} {r['recipe']['commit'][:12]}, {r['recipe']['outtype']} -> "
+                 f"{r['recipe']['qtype']}, {r['recipe']['threads']} threads",
+                 f"compared  {r['tensors_compared']} tensors, {r['blocks_compared']:,} blocks; "
+                 f"differing {r['blocks_differing']:,} blocks ({r['bytes_differing']:,} bytes)"]
+        if r["verdict"] != "reproduced":
+            lines.append(f"slots     {len(s['exact'])} exactly located"
+                         + (f": {', '.join(s['exact'][:12])}{' …' if len(s['exact']) > 12 else ''}" if s["exact"] else ""))
+            if s["column_ranges_total"]:
+                lines.append(f"columns   {s['column_ranges_total']} differing column blocks in down/o projections")
+            if s["whole_tensors"]:
+                lines.append(f"tensors   {', '.join(s['whole_tensors'][:8])}")
+            for k in ("only_in_release", "only_in_rebuilt", "type_or_shape_differs"):
+                if r[k]:
+                    lines.append(f"{k.replace('_', ' ')}: {len(r[k])}")
+        print("\n".join(lines))
+    sys.exit(0 if r["verdict"] == "reproduced" else 3)
+
+
 def cmd_mint(a):
     from .ops import mint
     kw = {}
     r = mint(a.model, a.out, a.name, a.license, a.key, a.profile, with_sketch=not a.no_sketch,
-             derived_from=a.derived_from, derived_from_pubkey=a.derived_from_pubkey, **kw)
+             derived_from=a.derived_from, derived_from_pubkey=a.derived_from_pubkey,
+             quant_recipe=a.quant_recipe, model_released=a.model_released, **kw)
     extra = []
     if r.get("derived_from"):
         d = r["derived_from"]
@@ -214,7 +289,10 @@ def cmd_diff(a):
 def cmd_verify(a):
     from .ops import verify
     kw = {}
-    r = verify(a.model, a.package, a.pubkey, match=a.threshold, **kw)
+    r = verify(a.model, a.package, a.pubkey, match=a.threshold, permutation=a.permutation,
+               perm_table=bool(a.perm_out), **kw)
+    if a.perm_out and "permutation" in r:
+        Path(a.perm_out).write_text(json.dumps(r["permutation"].pop("table"), indent=0), encoding="utf-8")
     pk = r["package"]
     sig = ("valid" if pk["signature_valid"] else "INVALID") if pk["signed"] else "unsigned"
     if pk["trusted_key"] is False:
@@ -222,6 +300,11 @@ def cmd_verify(a):
     lines = [f"verdict   {r['verdict'].upper()}",
              f"package   signature {sig}; files {'ok' if pk['files_ok'] else 'TAMPERED: ' + '; '.join(pk['file_errors'])}",
              f"slots     {r['compared_slots']:,} compared, {r['exact_slots']:,} bit-exact"]
+    if "permutation" in r:
+        pm = r["permutation"]
+        kinds = ", ".join(f"{k} {v['moved']:,}/{v['slots']:,}" for k, v in pm["by_kind"].items())
+        lines.append(f"permute   {'adopted' if pm['adopted'] else 'not adopted'}: moved {kinds}"
+                     + (f"; sketch-stage p max {pm['p_value_max']:.2e}" if pm.get("p_value_max") is not None else ""))
     if "matched_slots" in r:
         lines += [f"          {r['matched_slots']:,} matched, {r['uncertain_slots']:,} uncertain, "
                   f"{r['mismatched_slots']:,} mismatched (sketch cos min {r['sketch_cosine_min']}, "
@@ -253,7 +336,7 @@ def cmd_verify(a):
     if r["missing_slots"] or r["extra_slots"]:
         lines.append(f"structure {r['missing_slots']} slots missing, {r['extra_slots']} unexpected")
     _print(r, a.json, lines)
-    if a.strict and r["verdict"] not in ("exact", "requantized"):
+    if a.strict and r["verdict"].removesuffix("_permuted") not in ("exact", "requantized"):
         sys.exit(2)
 
 
@@ -268,12 +351,15 @@ def cmd_from_mergekit(a):
 
 
 def cmd_export(a):
-    from .report import cyclonedx
-    bom = cyclonedx(a.package, spec_version=a.spec_version)
+    from .report import cyclonedx, spdx3
+    if a.format == "spdx3":
+        bom, label = spdx3(a.package, base_url=a.base_url), "SPDX 3.0.1 (JSON-LD)"
+    else:
+        bom, label = cyclonedx(a.package, spec_version=a.spec_version, base_url=a.base_url), f"CycloneDX {a.spec_version}"
     text = json.dumps(bom, indent=2, ensure_ascii=False)
     if a.output:
         Path(a.output).write_text(text)
-        print(f"CycloneDX {a.spec_version} written to {a.output}")
+        print(f"{label} written to {a.output}")
     else:
         print(text)
 
@@ -302,6 +388,49 @@ def cmd_audit(a):
     lines.append(f"Tier 3  {t3['slots']:,} {t3['ledger_level']}s; licences: {', '.join(t3['licenses'])}")
     lines += [f"        {o['slot_share']:6.1%}  {o['name']} [{o['license']}]" for o in t3["by_origin"]]
     _print(out, a.json, lines)
+
+
+def plan_summary(ck) -> dict:
+    """Slot layout of a checkpoint (local or header-only): kinds, per (kind, layer, block) counts, canonical scheme."""
+    from collections import Counter
+    from .arch import plan
+    from .canonical import norm_scheme
+    p = plan(ck)
+    per = Counter()
+    for g in p.groups:
+        for s in g.slot_ids:
+            per[(g.unit_type.short, s.layer_id, s.block_id)] += 1
+    layers = Counter()
+    for (k, ly, _), n in per.items():
+        layers[(k, ly)] += n
+    sch = norm_scheme(ck)
+    return {"architecture": p.architecture, "counts": p.counts(), "slots": sum(p.counts().values()),
+            "per_kind_layer": {f"{k}/L{ly}": n for (k, ly), n in sorted(layers.items())},
+            "experts_per_layer": {f"L{ly}": len({b for (k, l2, b) in per if k == "ffn" and l2 == ly and b != 0xFFFF})
+                                  for ly in sorted({l2 for (k, l2, b) in per if k == "ffn"})},
+            "canonical": {"off": sch["off"]} if sch["off"] else {"norm": "1+gamma" if sch["offset"] else "gamma",
+                                                                    "ffn_norm": sch["ffn_norm"]}}
+
+
+def cmd_plan(a):
+    if a.model.startswith("hf:"):
+        from .remote import open_headers
+        ck = open_headers(a.model)
+    else:
+        from .formats import open_model
+        ck = open_model(a.model)
+    r = plan_summary(ck)
+    if a.json:
+        print(json.dumps(r, indent=2))
+        return
+    lines = [f"arch      {r['architecture']}", f"slots     {r['slots']:,} "
+             + "(" + ", ".join(f"{k} {v:,}" for k, v in r["counts"].items()) + ")",
+             "canonical " + (f"off: {r['canonical']['off']}" if "off" in r["canonical"]
+                             else f"norm {r['canonical']['norm']}, ffn norm {r['canonical']['ffn_norm']}")]
+    ex = {v for v in r["experts_per_layer"].values()}
+    if ex and ex != {0}:
+        lines.append(f"experts   {sorted(ex)} per layer")
+    print("\n".join(lines))
 
 
 def cmd_inspect(a):
@@ -389,7 +518,7 @@ def main(argv=None):
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_rotation_verify)
 
-    s = sub.add_parser("mint", help="fingerprint a checkpoint (safetensors/GPTQ/AWQ/GGUF), write a signed package")
+    s = sub.add_parser("mint", help="fingerprint a checkpoint (safetensors/GPTQ/AWQ/GGUF, or hf:owner/repo@rev read from the hub without a local copy), write a signed package")
     s.add_argument("model")
     s.add_argument("--out", help="package directory (default: MODEL/.aibom)")
     s.add_argument("--name")
@@ -399,6 +528,8 @@ def main(argv=None):
     s.add_argument("--no-sketch", action="store_true", help="omit quantization-robust sketches (no Tier 2)")
     s.add_argument("--derived-from", help="master package this release (e.g. a GGUF/GPTQ/AWQ quant) was made from")
     s.add_argument("--derived-from-pubkey", help="trusted public key of the master's publisher")
+    s.add_argument("--quant-recipe", help="quantization recipe (JSON) used to make this release, signed into the manifest")
+    s.add_argument("--model-released", help="model release date or date-time (ISO 8601), recorded in the manifest")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_mint)
 
@@ -415,6 +546,9 @@ def main(argv=None):
     s.add_argument("--pubkey", help="trusted publisher public key (hex)")
     s.add_argument("--threshold", type=float, default=0.80, help="sketch cosine for a match")
     s.add_argument("--strict", action="store_true", help="exit 2 unless exact or requantized (for CI)")
+    s.add_argument("--permutation", action="store_true",
+                   help="match re-ordered neurons, heads (inside their KV group) and experts before judging")
+    s.add_argument("--perm-out", help="with --permutation: write the per-group permutation table (JSON) here")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_verify)
 
@@ -485,10 +619,40 @@ def main(argv=None):
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_from_mergekit)
 
-    s = sub.add_parser("export", help="export a package as CycloneDX JSON (1.6 by default, or 1.7)")
+    for nm, fn, hlp in (("requant-build", cmd_requant_build, "rebuild a quantized release from its master and recipe (llama.cpp)"),
+                        ("requant-check", cmd_requant_check, "check that a quantized release is exactly what its recipe makes from the master")):
+        s = sub.add_parser(nm, help=hlp)
+        if nm == "requant-check":
+            s.add_argument("release", help="the quantized release (.gguf)")
+            s.add_argument("--master", required=True, help="master model directory (safetensors)")
+        else:
+            s.add_argument("master", help="master model directory (safetensors)")
+            s.add_argument("--out", required=True, help="where to write the rebuilt .gguf")
+        s.add_argument("--recipe", help="recipe JSON (aibom-n/quant-recipe/v1)")
+        s.add_argument("--ledger", help="or: the release's ledger package, whose signed manifest holds the recipe")
+        s.add_argument("--pubkey", help="trusted publisher key for --ledger")
+        s.add_argument("--llama-cpp", required=True, help="llama.cpp checkout at the recipe's commit, with build/bin/llama-quantize")
+        s.add_argument("--tmp", default="/tmp", help="directory for the intermediate GGUF (needs about 2 bytes per parameter)")
+        s.add_argument("--imatrix", help="importance matrix file, when the recipe names one")
+        s.add_argument("--json", action="store_true")
+        s.set_defaults(fn=fn)
+
+    s = sub.add_parser("oms-check", help="match an OpenSSF model signature (model-signing) to the ledger, file by file")
+    s.add_argument("signature", help="model-signing signature file (sigstore bundle)")
+    s.add_argument("package")
+    s.add_argument("--model", help="model directory: compare the files on disk and verify the signature")
+    s.add_argument("--pubkey", help="trusted Ed25519 key of the ledger publisher")
+    s.add_argument("--oms-key", help="public key (PEM) the model signature was made with (elliptic key method)")
+    s.add_argument("--oms-cert", help="certificate (PEM) the model signature was made with (certificate method)")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_oms_check)
+
+    s = sub.add_parser("export", help="export a package as CycloneDX JSON (1.6 by default, or 1.7) or SPDX 3.0.1")
     s.add_argument("package")
     s.add_argument("-o", "--output")
     s.add_argument("--spec-version", choices=("1.6", "1.7"), default="1.6")
+    s.add_argument("--format", choices=("cyclonedx", "spdx3"), default="cyclonedx")
+    s.add_argument("--base-url", help="where the package files are published (externalReferences / file locations)")
     s.set_defaults(fn=cmd_export)
 
     s = sub.add_parser("audit", help="Tier 1-3 audit of a package (and optionally a model)")
@@ -519,6 +683,11 @@ def main(argv=None):
     s.add_argument("package")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_skills_list)
+
+    s = sub.add_parser("plan", help="slot layout of a model (local path, or hf:owner/repo@rev from headers only)")
+    s.add_argument("model")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_plan)
 
     s = sub.add_parser("inspect", help="show package summary or one slot")
     s.add_argument("package")

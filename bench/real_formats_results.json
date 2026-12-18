@@ -1,0 +1,314 @@
+{
+ "gguf f16": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 44418,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 1.0,
+  "sketch_cosine_median": 1.0,
+  "candidate_dtypes": [
+   "GGUF_F16",
+   "GGUF_F32"
+  ],
+  "seconds": 6.8
+ },
+ "gguf Q8_0": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9996,
+  "sketch_cosine_median": 0.9999,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.1
+ },
+ "gguf Q6_K": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9906,
+  "sketch_cosine_median": 0.9999,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q6_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 6.8
+ },
+ "gguf Q5_K_M": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9962,
+  "sketch_cosine_median": 0.9994,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q5_1",
+   "GGUF_Q5_K",
+   "GGUF_Q6_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.7
+ },
+ "gguf Q4_K_M": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9911,
+  "sketch_cosine_median": 0.9989,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q4_K",
+   "GGUF_Q5_0",
+   "GGUF_Q6_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.3
+ },
+ "gguf Q4_0": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.975,
+  "sketch_cosine_median": 0.9964,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q4_0",
+   "GGUF_Q4_1",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.3
+ },
+ "gguf IQ4_XS": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9705,
+  "sketch_cosine_median": 0.997,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_IQ4_NL",
+   "GGUF_IQ4_XS",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.9
+ },
+ "gguf Q3_K_M": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.985,
+  "sketch_cosine_median": 0.9971,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_IQ4_NL",
+   "GGUF_Q4_K",
+   "GGUF_Q5_0",
+   "GGUF_Q5_1",
+   "GGUF_Q5_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.6
+ },
+ "gguf Q2_K": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 61,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9644,
+  "sketch_cosine_median": 0.9943,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_IQ4_NL",
+   "GGUF_Q3_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.5
+ },
+ "gptq int4 g128 sym (AutoRound)": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9506,
+  "sketch_cosine_median": 0.9942,
+  "candidate_dtypes": [
+   "F32",
+   "GPTQ_INT4"
+  ],
+  "seconds": 5.2
+ },
+ "gptq int4 g128 asym (AutoRound)": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9648,
+  "sketch_cosine_median": 0.9945,
+  "candidate_dtypes": [
+   "F32",
+   "GPTQ_INT4"
+  ],
+  "seconds": 5.2
+ },
+ "gptq int2 g128 (AutoGPTQ)": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "partially_foreign",
+  "exact_slots": 61,
+  "matched_slots": 35421,
+  "uncertain_slots": 11065,
+  "mismatched_slots": 16,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.3189,
+  "sketch_cosine_median": 0.85,
+  "candidate_dtypes": [
+   "F16",
+   "GPTQ_INT2"
+  ],
+  "seconds": 5.3
+ },
+ "awq int4 g64 sym": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9691,
+  "sketch_cosine_median": 0.9949,
+  "candidate_dtypes": [
+   "AWQ_INT4",
+   "F32"
+  ],
+  "seconds": 5.3
+ },
+ "awq int4 g64 asym": {
+  "master": "SmolLM2-135M-Instruct",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9741,
+  "sketch_cosine_median": 0.9952,
+  "candidate_dtypes": [
+   "AWQ_INT4",
+   "F32"
+  ],
+  "seconds": 5.6
+ },
+ "base: gptq int4 g128 sym": {
+  "master": "SmolLM2-135M",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9517,
+  "sketch_cosine_median": 0.9942,
+  "candidate_dtypes": [
+   "F32",
+   "GPTQ_INT4"
+  ],
+  "seconds": 5.2
+ },
+ "base: awq int4 g64 sym": {
+  "master": "SmolLM2-135M",
+  "verdict": "requantized",
+  "exact_slots": 62,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9715,
+  "sketch_cosine_median": 0.9949,
+  "candidate_dtypes": [
+   "AWQ_INT4",
+   "F32"
+  ],
+  "seconds": 5.6
+ },
+ "Instruct Q4_K_M vs BASE package": {
+  "master": "SmolLM2-135M",
+  "verdict": "requantized",
+  "exact_slots": 0,
+  "matched_slots": 46502,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 0,
+  "sketch_cosine_min": 0.9576,
+  "sketch_cosine_median": 0.9957,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q4_K",
+   "GGUF_Q5_0",
+   "GGUF_Q6_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.0
+ },
+ "Instruct Q4_K_M vs SmolLM-135M package": {
+  "master": "SmolLM-135M",
+  "verdict": "unrelated",
+  "exact_slots": 0,
+  "matched_slots": 16,
+  "uncertain_slots": 126,
+  "mismatched_slots": 46359,
+  "low_energy_slots": 1,
+  "sketch_cosine_min": -0.6665,
+  "sketch_cosine_median": 0.0024,
+  "candidate_dtypes": [
+   "GGUF_F32",
+   "GGUF_Q4_K",
+   "GGUF_Q5_0",
+   "GGUF_Q6_K",
+   "GGUF_Q8_0"
+  ],
+  "seconds": 7.9
+ }
+}

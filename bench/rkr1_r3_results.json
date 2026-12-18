@@ -1,0 +1,56 @@
+{
+ "log": "https://rekor.sigstage.dev",
+ "issuer_pubkey": "6f4486a730fa27cd278d6791078acd9ab812c2d256cdb00819a201ad867df11c",
+ "manifest_sha256": "be7ea58d4af8c43dae9e53db1c05711cc0d04acfeec0966ac0ff76ea0bbd0efb",
+ "submit": {
+  "uuid": "5822c8c386ce073d2345429c9a9515aad9a0699b625bd97df1c1e1ae123ce02aa25e510ece8f0538",
+  "log_index": 57340739,
+  "seconds": 0.72
+ },
+ "staging_pubkey_sha256": "1d80b8f72505a43e65e6e125247cd508f61b459dc457c1d1bcb78d96e1760959",
+ "package_signature_ok": true,
+ "genuine": {
+  "ok": true,
+  "errors": [],
+  "log_index": 57340739,
+  "shard_index": 58309,
+  "tree_size": 58310,
+  "integrated_time": 1797342940,
+  "kind": "dsse"
+ },
+ "changed_manifest": {
+  "ok": false,
+  "errors": [
+   "Rekor entry is for another manifest",
+   "logged signature does not verify over this manifest"
+  ],
+  "log_index": 57340739,
+  "shard_index": 58309,
+  "tree_size": 58310,
+  "integrated_time": 1797342940,
+  "kind": "dsse"
+ },
+ "other_key": {
+  "ok": false,
+  "errors": [
+   "Rekor entry is for another manifest",
+   "logged signature does not verify over this manifest",
+   "Rekor entry was made with another issuer key"
+  ],
+  "log_index": 57340739,
+  "shard_index": 58309,
+  "tree_size": 58310,
+  "integrated_time": 1797342940,
+  "kind": "dsse"
+ },
+ "refetched": {
+  "ok": true,
+  "errors": [],
+  "log_index": 57340739,
+  "shard_index": 58309,
+  "tree_size": 58311,
+  "integrated_time": 1797342940,
+  "kind": "dsse"
+ },
+ "R-3": true
+}

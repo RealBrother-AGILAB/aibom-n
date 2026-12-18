@@ -25,7 +25,8 @@ All values are strings, as required by CycloneDX. Numbers are base-10 integers o
 ## Where the properties appear
 
 - On the model component, which is `metadata.component` with `type: machine-learning-model`: every property in the
-  first three tables.
+  tables "Model component" to "Transparency log".
+- On the model card, `metadata.component.modelCard.properties[]`: the properties under "Model card".
 - On each ancestor model in `metadata.component.pedigree.ancestors[]`: the properties under "Ancestors".
 - On each non-weight part in `metadata.component.components[]` (`type: data` or `file`): the properties under "Parts".
 
@@ -40,6 +41,17 @@ All values are strings, as required by CycloneDX. Numbers are base-10 integers o
 | `aibom-n:revoked_slots` | Number of rows the publisher has marked revoked (for example a neuron withdrawn after a finding). |
 | `aibom-n:transplanted_slots` | Number of rows the publisher has marked as taken from another model. |
 | `aibom-n:publisher_pubkey_ed25519` | Ed25519 public key (64 hex characters) that signed the ledger manifest. |
+| `aibom-n:manufacturer_source` | Where the component's `manufacturer` comes from. Currently always `repository-owner`: the owner part of a model name of the form `owner/repository@revision`, as on Hugging Face. |
+| `aibom-n:model:released` | Release date or date-time (ISO 8601) of the model, as given by the ledger publisher when the ledger was issued. Absent when not given. |
+
+The model component also carries, without a property:
+
+- `manufacturer`, `version` and, for a plain Hugging Face revision, `purl` (`pkg:huggingface/owner/repository@revision`),
+  read from the model name;
+- `externalReferences` to the ledger files with their SHA-256: `manifest.json`, `ledger.parquet` and
+  `components.json` as `evidence`, `transparency.json` as `log`. The URLs are relative to the BOM unless the
+  exporter is given the address where the package is published;
+- `modelCard.modelParameters.architectureFamily` and `modelArchitecture` from the model configuration.
 
 ## Slot counts
 
@@ -56,6 +68,26 @@ These properties break `aibom-n:slots` down by kind of unit. Only kinds present 
 | `aibom-n:slots:tensor` | Whole tensors that are not split further: norms, embeddings, the output head, or every tensor of an architecture without a slot map. |
 | `aibom-n:slots:layer` | Whole layer blocks (only in `layer`-level ledgers). |
 | `aibom-n:slots:component` | Non-weight parts (see "Parts"). |
+
+## Model card
+
+| Property | Description |
+| --- | --- |
+| `aibom-n:n_params` | Number of parameters counted from the checkpoint's tensor shapes (quantized tensors count their unpacked size). |
+| `aibom-n:dtypes` | Comma-separated storage types of the checkpoint's tensors, for example `BF16` or `GPTQ_INT4,F16`. |
+
+## Transparency log
+
+Present when the package holds an inclusion proof (`transparency.json`) from an AIBOM-N transparency log, an RFC 6962
+Merkle tree of issued manifests.
+
+| Property | Description |
+| --- | --- |
+| `aibom-n:transparency:logged_at` | Time the manifest was entered in the log (ISO 8601, UTC). |
+| `aibom-n:transparency:index` | Position of the entry in the log, counted from 0. |
+| `aibom-n:transparency:tree_size` | Size of the log when the inclusion proof was made. |
+| `aibom-n:transparency:root_sha256` | Merkle root of the log at that size. |
+| `aibom-n:transparency:log_pubkey_ed25519` | Ed25519 key of the log operator that signed the tree head. |
 
 ## Comparison method
 
@@ -92,9 +124,16 @@ These properties are set on each entry of `metadata.component.components[]`.
 
 | Property | Description |
 | --- | --- |
-| `aibom-n:component_kind` | Kind of part: `tokenizer_vocab`, `tokenizer_merges`, `special_tokens`, `chat_template`, `tokenizer_config`, `config`, `generation_config`, `remote_code`, `pickle` or `executable`. |
+| `aibom-n:component_kind` | Kind of part: `weights` (a weight file, with its SHA-256 as recorded at issue), `tokenizer_vocab`, `tokenizer_merges`, `special_tokens`, `chat_template`, `tokenizer_config`, `config`, `generation_config`, `remote_code`, `pickle` or `executable`. |
 | `aibom-n:canonical_sha256` | SHA-256 of the part's canonical form, which ignores formatting that does not change behaviour (key order, whitespace, file layout). The component's `hashes` hold the hash of the raw bytes. |
 | `aibom-n:files` | Comma-separated files (or GGUF metadata keys, prefixed `gguf:`) that the part was read from. |
+
+## Use in SPDX 3.0.1
+
+The SPDX 3.0.1 export of the reference implementation describes the model as an `ai_AIPackage`. It carries the same
+property names and values in an `extension_CdxPropertiesExtension`. The ledger, manifest, parts list and inclusion
+proof are `software_File` elements related to the model by `hasEvidence`. Ancestors and the master of a derived
+release are `ai_AIPackage` elements the model is `descendantOf`.
 
 ## Example
 

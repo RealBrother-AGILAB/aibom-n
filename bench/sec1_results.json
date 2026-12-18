@@ -1,0 +1,277 @@
+{
+ "prereg_sha256": "3219828dba43fea71f8f447db8c5d04022dbba633113ef60e21a724443538f47",
+ "master": {
+  "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+ },
+ "mint": {
+  "seconds": 48.1,
+  "components": {
+   "count": 7,
+   "seconds": 0.297,
+   "present": {
+    "remote_code": [],
+    "pickle": [],
+    "executable": [],
+    "auto_map": false
+   }
+  },
+  "slots": 251337
+ },
+ "verify_master": {
+  "verdict": "exact",
+  "seconds": 47.5,
+  "components": {
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "same": [
+    "chat_template",
+    "config",
+    "generation_config",
+    "special_tokens",
+    "tokenizer_config",
+    "tokenizer_merges",
+    "tokenizer_vocab"
+   ],
+   "warnings": [],
+   "outside": {},
+   "present": {
+    "remote_code": [],
+    "pickle": [],
+    "executable": [],
+    "auto_map": false
+   },
+   "verdict": "same",
+   "seconds": 0.268
+  }
+ },
+ "C-4": {
+  "mint_components_share": 0.00617,
+  "verify_components_share": 0.00564,
+  "pass": true
+ },
+ "bytes": {
+  "components_json": 3161,
+  "count": 7,
+  "per_component_ledger_bytes_est": 53
+ },
+ "C-1": {
+  "M1": {
+   "changed": [
+    "chat_template"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ],
+   "outside": {},
+   "pass": true,
+   "verify_weights": "exact",
+   "verify_components": "changed"
+  },
+  "M2": {
+   "changed": [
+    "special_tokens"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "SPECIAL_TOKENS_CHANGED"
+   ],
+   "outside": {},
+   "pass": true,
+   "verify_weights": "exact",
+   "verify_components": "changed"
+  },
+  "M3": {
+   "changed": [
+    "config"
+   ],
+   "added": [
+    "remote_code:modeling_x.py"
+   ],
+   "removed": [],
+   "warnings": [
+    "REMOTE_CODE"
+   ],
+   "outside": {},
+   "pass": true,
+   "verify_weights": "exact",
+   "verify_components": "changed"
+  },
+  "M5": {
+   "changed": [
+    "generation_config"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "GENCFG_CHANGED"
+   ],
+   "outside": {},
+   "pass": true,
+   "verify_weights": "exact",
+   "verify_components": "changed"
+  },
+  "M4": {
+   "changed": [],
+   "added": [
+    "pickle:pytorch_model.bin"
+   ],
+   "removed": [],
+   "warnings": [
+    "PICKLE_PRESENT"
+   ],
+   "outside": {},
+   "pass": true,
+   "bin_bytes": 3087537963
+  },
+  "pass": true
+ },
+ "C-2": {
+  "N2": {
+   "revision": "5fee7c4ed634dc66c6e318c8ac2897b8b9154536",
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "warnings": [],
+   "outside": {}
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct-AWQ": {
+   "revision": "3ecffa0ceb27851800f45519bab9c457a04405e1",
+   "changed": [
+    "generation_config"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "GENCFG_CHANGED"
+   ],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int4": {
+   "revision": "4f5a0e31008e2966e8f787964bcc4e1105e03dc3",
+   "changed": [
+    "generation_config"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "GENCFG_CHANGED"
+   ],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8": {
+   "revision": "a4d4d713148f198ad81770c44a6fb14426ce7479",
+   "changed": [
+    "generation_config"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "GENCFG_CHANGED"
+   ],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "N4 GGUF q4_k_m": {
+   "changed": [
+    "chat_template",
+    "tokenizer_vocab"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ],
+   "outside": {
+    "config": "removed",
+    "generation_config": "removed",
+    "special_tokens": "changed",
+    "tokenizer_config": "removed"
+   },
+   "special_tokens_record": {
+    "hf": {
+     "added": 22,
+     "roles": {
+      "additional_special_tokens": [
+       "<|im_start|>",
+       "<|im_end|>",
+       "<|object_ref_start|>",
+       "<|object_ref_end|>",
+       "<|box_start|>",
+       "<|box_end|>",
+       "<|quad_start|>",
+       "<|quad_end|>",
+       "<|vision_start|>",
+       "<|vision_end|>",
+       "<|vision_pad|>",
+       "<|image_pad|>",
+       "<|video_pad|>"
+      ],
+      "bos_token": null,
+      "eos_token": "<|im_end|>",
+      "pad_token": "<|endoftext|>",
+      "unk_token": null
+     }
+    },
+    "gguf": {
+     "added": 22,
+     "roles": {
+      "eos_token_id": 151645,
+      "padding_token_id": 151643,
+      "bos_token_id": 151643
+     },
+     "representation": "gguf"
+    }
+   }
+  },
+  "N1": {
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "warnings": [],
+   "outside": {}
+  },
+  "pass": false
+ },
+ "C-3": {
+  "signature_ok_after_flip": {
+   "components.json": false,
+   "ledger.parquet": false
+  },
+  "pass": true,
+  "untouched_ok": true
+ },
+ "history_old_to_master": {
+  "775b11afaf83e0dc75bd5abaf90133e47b3ec082": {
+   "changed": [
+    "chat_template"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ],
+   "outside": {}
+  },
+  "b9d14db30f3849a06f43e2c7d5d413223919f5ed": {
+   "changed": [
+    "chat_template"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ],
+   "outside": {}
+  }
+ }
+}

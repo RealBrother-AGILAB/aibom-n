@@ -1,0 +1,87 @@
+{
+ "note": "사후: 고정 기준으로 판정한 뒤 정의 2건을 고쳐 다시 잰 값. 판정은 바꾸지 않는다",
+ "C-1": {
+  "M1": {
+   "changed": [
+    "chat_template"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ]
+  },
+  "M2": {
+   "changed": [
+    "special_tokens"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "SPECIAL_TOKENS_CHANGED"
+   ]
+  },
+  "M3": {
+   "changed": [
+    "config"
+   ],
+   "added": [
+    "remote_code:modeling_x.py"
+   ],
+   "removed": [],
+   "warnings": [
+    "REMOTE_CODE"
+   ]
+  },
+  "M5": {
+   "changed": [
+    "generation_config"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "GENCFG_CHANGED"
+   ]
+  }
+ },
+ "C-2": {
+  "Qwen/Qwen2.5-1.5B-Instruct-AWQ": {
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "warnings": [],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int4": {
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "warnings": [],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8": {
+   "changed": [],
+   "added": [],
+   "removed": [],
+   "warnings": [],
+   "outside": {
+    "config": "changed"
+   }
+  },
+  "N4 GGUF q4_k_m": {
+   "changed": [
+    "chat_template"
+   ],
+   "added": [],
+   "removed": [],
+   "warnings": [
+    "TEMPLATE_CHANGED"
+   ],
+   "template_equals_master_revision_b9d14db3": true
+  }
+ }
+}

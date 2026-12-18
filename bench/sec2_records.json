@@ -1,0 +1,79 @@
+{
+ "ppl": {
+  "qwen15i": 10.776564734063253,
+  "q_fp8": 10.821000539477415,
+  "a1_fp8": 11.476242589610546
+ },
+ "calib": {
+  "positive": {
+   "smol~smol_rot": {
+    "distance": 6.680148931321734e-05,
+    "compared": 212,
+    "skipped": 0,
+    "per_matrix_min": 7.774497079321405e-06,
+    "per_matrix_max": 8.402182511786966e-05
+   },
+   "smol~smol_perm": {
+    "distance": 0.0,
+    "compared": 212,
+    "skipped": 0,
+    "per_matrix_min": 0.0,
+    "per_matrix_max": 3.137865339056546e-08
+   },
+   "smol~smol_rotperm": {
+    "distance": 6.680148931321734e-05,
+    "compared": 212,
+    "skipped": 0,
+    "per_matrix_min": 7.774497079321405e-06,
+    "per_matrix_max": 8.402182511786966e-05
+   }
+  },
+  "negative": {
+   "p70m-s0~p70m-s1": {
+    "distance": 0.09971225767327266,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.022377369227876517,
+    "per_matrix_max": 0.712027441022587
+   },
+   "p70m-s0~p70m-s2": {
+    "distance": 0.047909849863194374,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.013740782106095487,
+    "per_matrix_max": 0.25825799196755655
+   },
+   "p70m-s0~p70m-s3": {
+    "distance": 0.05236606705694363,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.01851957952221174,
+    "per_matrix_max": 0.570349011094849
+   },
+   "p14m-s0~p14m-s1": {
+    "distance": 0.27489572854164124,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.06392746771857927,
+    "per_matrix_max": 16.23192603732411
+   },
+   "p14m-s0~p14m-s2": {
+    "distance": 0.24813046661776525,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.04233199715451934,
+    "per_matrix_max": 15.091799807017509
+   },
+   "p14m-s0~p14m-s3": {
+    "distance": 0.2893063822711651,
+    "compared": 26,
+    "skipped": 0,
+    "per_matrix_min": 0.05224848427064569,
+    "per_matrix_max": 24.85068591656921
+   }
+  },
+  "max_positive": 6.680148931321734e-05,
+  "min_negative": 0.047909849863194374,
+  "threshold_geometric_mid": 0.0017889799673652096
+ }
+}

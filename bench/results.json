@@ -1,0 +1,185 @@
+{
+ "mint_smollm2": {
+  "package": "/home/claude/work/bench/smollm2.aibom",
+  "slots": 46502,
+  "counts": {
+   "head": 270,
+   "kv": 90,
+   "ffn": 46080,
+   "tensor": 62
+  },
+  "origin_hash": "541286fe262ed85d3c0cddbd489f732ae52593e9db61482465c4f055dda05d93",
+  "ledger_bytes_per_slot": 38.75,
+  "ledger_vs_weights_pct": 0.67,
+  "signed": true,
+  "seconds": 5.3
+ },
+ "mint_smollm2_nosketch": {
+  "package": "/home/claude/work/bench/smollm2_nosketch.aibom",
+  "slots": 46502,
+  "counts": {
+   "head": 270,
+   "kv": 90,
+   "ffn": 46080,
+   "tensor": 62
+  },
+  "origin_hash": "541286fe262ed85d3c0cddbd489f732ae52593e9db61482465c4f055dda05d93",
+  "ledger_bytes_per_slot": 8.62,
+  "ledger_vs_weights_pct": 0.149,
+  "signed": true,
+  "seconds": 1.0
+ },
+ "mint_pythia": {
+  "package": "/home/claude/work/bench/pythia.aibom",
+  "slots": 3136,
+  "counts": {
+   "head": 24,
+   "ffn": 3072,
+   "tensor": 40
+  },
+  "origin_hash": "3d04ededbed97d36c87da46860dbaac213721b6febd982345e6cf1ad36788861",
+  "ledger_bytes_per_slot": 39.69,
+  "ledger_vs_weights_pct": 0.442,
+  "signed": true,
+  "seconds": 2.5
+ },
+ "quantized": {
+  "bf16": {
+   "verdict": "exact",
+   "exact_slots": 46502,
+   "matched_slots": 46502,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "sketch_cosine_min": 1.0,
+   "sketch_cosine_median": 1.0
+  },
+  "fp8_e4m3": {
+   "verdict": "requantized",
+   "exact_slots": 61,
+   "matched_slots": 46502,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "sketch_cosine_min": 0.9981,
+   "sketch_cosine_median": 0.9996
+  },
+  "int4_g128": {
+   "verdict": "requantized",
+   "exact_slots": 61,
+   "matched_slots": 46502,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "sketch_cosine_min": 0.8469,
+   "sketch_cosine_median": 0.991
+  },
+  "int4_g32": {
+   "verdict": "requantized",
+   "exact_slots": 61,
+   "matched_slots": 46502,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "sketch_cosine_min": 0.9744,
+   "sketch_cosine_median": 0.9951
+  },
+  "int4_asym_g128": {
+   "verdict": "requantized",
+   "exact_slots": 61,
+   "matched_slots": 46502,
+   "uncertain_slots": 0,
+   "mismatched_slots": 0,
+   "sketch_cosine_min": 0.9324,
+   "sketch_cosine_median": 0.9933
+  }
+ },
+ "transplant_int4": {
+  "planted": 25,
+  "flagged_mismatch": 25,
+  "true_positive": 25,
+  "precision": 1.0,
+  "recall": 1.0,
+  "verdict": "partially_foreign",
+  "mismatch_by_layer": {
+   "10": 20,
+   "20": 5
+  },
+  "uncertain_slots": 0
+ },
+ "transplant_diff": {
+  "verdict": "localized",
+  "finding": "90% of the change sits in 22 of 46502 slots",
+  "changed_slots": 25,
+  "slots_for_90pct_change": 22
+ },
+ "rank1_edit_diff": {
+  "verdict": "localized",
+  "finding": "100% of the change sits in layer 15",
+  "changed_fraction": 0.032988,
+  "change_share_by_layer": {
+   "15": 1.0,
+   "0": 0.0,
+   "1": 0.0
+  }
+ },
+ "tier1_one_bit": {
+  "verdict": "modified",
+  "non_exact_slots": 1,
+  "sketch_mismatches": 0
+ },
+ "tier1_noise_step": {
+  "verdict": "modified",
+  "exact_slots": 35,
+  "compared": 46502
+ },
+ "tamper_ledger": false,
+ "tamper_manifest_license": false,
+ "wrong_trusted_key": false,
+ "lineage_SmolLM2-135M-Instruct": {
+  "verdict": "modified",
+  "exact_slots": 0,
+  "matched_slots": 46502,
+  "mismatched_slots": 0,
+  "match_share_core": 1.0,
+  "sketch_cosine_median": 0.9968
+ },
+ "lineage_SmolLM-135M": {
+  "verdict": "unrelated",
+  "exact_slots": 0,
+  "matched_slots": 17,
+  "mismatched_slots": 46366,
+  "match_share_core": 0.0,
+  "sketch_cosine_median": 0.0023
+ },
+ "diff_instruct": {
+  "verdict": "diffuse",
+  "finding": "change spread over 100% of slots (training-like)",
+  "relative_change_total": 0.08575296307303772
+ },
+ "mergekit_passthrough": {
+  "lineage_share": {
+   "HuggingFaceTB/SmolLM2-135M": 0.5,
+   "HuggingFaceTB/SmolLM2-135M-Instruct": 0.5
+  },
+  "attribution": "exact",
+  "by_origin": [
+   [
+    "HuggingFaceTB/SmolLM2-135M",
+    0.5
+   ],
+   [
+    "HuggingFaceTB/SmolLM2-135M-Instruct",
+    0.5
+   ]
+  ]
+ },
+ "mergekit_slerp_layer_level": {
+  "lineage_share": {
+   "A": 0.5,
+   "B": 0.5
+  },
+  "ledger_level": "layer"
+ },
+ "cyclonedx_valid": {
+  "smollm2.aibom": true,
+  "merge.aibom": true,
+  "slerp.aibom": true
+ }
+}

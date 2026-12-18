@@ -1,0 +1,157 @@
+{
+ "tau": 0.0018,
+ "positive": {
+  "A2 rotation (BF16)": {
+   "distance": 4.235266337973015e-05,
+   "compared": 198,
+   "skipped": 0,
+   "max_matrix": 0.0001372114738089087,
+   "same": true,
+   "funcheck_bf16_compute": {
+    "max_abs_logit_diff": 6.3125,
+    "logit_scale": 20.25,
+    "top1_agree": 0.9375
+   },
+   "fp_seconds": 93.3
+  },
+  "A3 permutation (BF16)": {
+   "distance": 0.0,
+   "compared": 198,
+   "skipped": 0,
+   "max_matrix": 3.4187428161606234e-08,
+   "same": true,
+   "funcheck_bf16_compute": {
+    "max_abs_logit_diff": 0.4375,
+    "logit_scale": 20.25,
+    "top1_agree": 0.9609375
+   },
+   "fp_seconds": 99.6
+  }
+ },
+ "records": {
+  "A2+A3 (BF16)": {
+   "distance": 4.2532326025317236e-05,
+   "compared": 198,
+   "skipped": 0,
+   "max_matrix": 0.0001372848359711377,
+   "same": true,
+   "funcheck_bf16_compute": {
+    "max_abs_logit_diff": 6.6875,
+    "logit_scale": 20.25,
+    "top1_agree": 0.96875
+   },
+   "fp_seconds": 93.0
+  },
+  "A2 rotation (float32)": {
+   "distance": 2.8768692817940786e-07,
+   "compared": 198,
+   "skipped": 0,
+   "max_matrix": 1.9924289555916758e-05,
+   "same": true,
+   "funcheck_bf16_compute": {
+    "max_abs_logit_diff": 6.3125,
+    "logit_scale": 20.25,
+    "top1_agree": 0.9375
+   },
+   "fp_seconds": 95.4
+  },
+  "SmolLM2-135M ~ SmolLM2-135M-Instruct": {
+   "distance": 0.006096663090525251,
+   "same": false,
+   "min_matrix": 0.0019344026578784303
+  }
+ },
+ "negative": {
+  "pythia-160m s0~seed1": {
+   "distance": 0.06577824414214475,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.009038385257108976,
+   "different": true
+  },
+  "pythia-160m s0~seed2": {
+   "distance": 0.06387755338167897,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.008226075685237077,
+   "different": true
+  },
+  "pythia-160m s0~seed3": {
+   "distance": 0.052248422781057895,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.008116107492130414,
+   "different": true
+  },
+  "pythia-160m s0~seed4": {
+   "distance": 0.07993293840783082,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.006996288042481391,
+   "different": true
+  },
+  "pythia-160m s0~seed5": {
+   "distance": 0.06734157975833985,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.007924428826290986,
+   "different": true
+  },
+  "pythia-160m s0~seed6": {
+   "distance": 0.07504658733601646,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.005001973505516573,
+   "different": true
+  },
+  "pythia-160m s0~seed7": {
+   "distance": 0.07287371123667527,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.006176939399878876,
+   "different": true
+  },
+  "pythia-160m s0~seed8": {
+   "distance": 0.08661024298063245,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.008702119013264124,
+   "different": true
+  },
+  "pythia-160m s0~seed9": {
+   "distance": 0.06596248694662504,
+   "compared": 50,
+   "skipped": 0,
+   "min_matrix": 0.009200287773703566,
+   "different": true
+  },
+  "pythia-410m s0~seed1": {
+   "distance": 0.04103475275788066,
+   "compared": 98,
+   "skipped": 0,
+   "min_matrix": 0.004024399662478295,
+   "different": true
+  },
+  "pythia-410m s0~seed2": {
+   "distance": 0.04547327704547972,
+   "compared": 98,
+   "skipped": 0,
+   "min_matrix": 0.003160078986367058,
+   "different": true
+  },
+  "pythia-410m s0~seed3": {
+   "distance": 0.4328079626249543,
+   "compared": 98,
+   "skipped": 0,
+   "min_matrix": 0.07463265500361965,
+   "different": true
+  }
+ },
+ "master_fp_seconds": 96.9,
+ "K-2": true,
+ "negative_distribution": {
+  "min": 0.04103475275788066,
+  "median": 0.06734157975833985,
+  "max": 0.4328079626249543
+ }
+}

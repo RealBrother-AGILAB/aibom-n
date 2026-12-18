@@ -1,0 +1,72 @@
+{
+ "plan": {
+  "architecture": "moe",
+  "counts": {
+   "head": 256,
+   "kv": 256,
+   "ffn": 1048576,
+   "router": 1024,
+   "tensor": 67
+  },
+  "total": 1050179,
+  "weights_gb": 13.84
+ },
+ "mint_sketch": {
+  "slots": 1050179,
+  "ledger_bytes_per_slot": 38.32,
+  "ledger_vs_weights_pct": 0.291,
+  "seconds": 105.3,
+  "ledger_mb": 40.24
+ },
+ "mint_nosketch": {
+  "slots": 1050179,
+  "ledger_bytes_per_slot": 8.29,
+  "ledger_vs_weights_pct": 0.063,
+  "seconds": 51.4,
+  "ledger_mb": 8.71
+ },
+ "verify_master": {
+  "verdict": "exact",
+  "seconds": 85.2
+ },
+ "verify_int4_g128": {
+  "verdict": "requantized",
+  "matched_slots": 1050129,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 50,
+  "sketch_cosine_median": 0.9931,
+  "seconds": 129.7
+ },
+ "verify_fp8_e4m3": {
+  "verdict": "requantized",
+  "matched_slots": 1050175,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 4,
+  "sketch_cosine_median": 0.9996,
+  "seconds": 205.4
+ },
+ "expert_swap_int4": {
+  "verdict": "partially_foreign",
+  "mismatched_slots": 1023,
+  "uncertain_slots": 1,
+  "low_energy_slots": 50,
+  "mismatch_by_layer": {
+   "15": 1023
+  },
+  "mismatch_all_in_L15_B42": true,
+  "flagged_in_L15_B42": 1024
+ },
+ "peak_rss_gb": 3.05,
+ "verify_int4_asym_g128": {
+  "verdict": "requantized",
+  "matched_slots": 1050126,
+  "uncertain_slots": 0,
+  "mismatched_slots": 0,
+  "low_energy_slots": 53,
+  "sketch_cosine_median": 0.995,
+  "seconds": 142.9
+ },
+ "note": "verify_* and expert_swap_int4 re-run after the near-dead-slot rule (ops.LOW_ENERGY / SWAP_IN)"
+}

@@ -1,0 +1,547 @@
+{
+ "rekor_pubkey_sha256": "dce5ef715502ec9f3cdfd11f8cc384b31a6141023d3e7595e9908a81cb6241bd",
+ "global_size_at_run": 4417326340,
+ "indices": [
+  823940427,
+  1019309938,
+  1130196755,
+  1194210147,
+  1212624774,
+  1320312596,
+  1342624988,
+  1530677540,
+  1537978265,
+  1768442438,
+  1870151030,
+  1891002660,
+  1925844810,
+  2083602518,
+  2120472099,
+  2223510358,
+  2357466260,
+  2732020564,
+  2822900938,
+  3044540713,
+  3247962296,
+  3252035569,
+  3471218725,
+  3619424566,
+  3723239559,
+  3937051494,
+  3960515452,
+  4182223161,
+  4274096761,
+  4274662707
+ ],
+ "entries": [
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 823940427,
+   "shard_index": 702036165,
+   "tree_size": 4225160524,
+   "integrated_time": 1768427638,
+   "kind": "dsse",
+   "seconds": 0.0058
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1019309938,
+   "shard_index": 897405676,
+   "tree_size": 4225160524,
+   "integrated_time": 1772568589,
+   "kind": "dsse",
+   "seconds": 0.0011
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1130196755,
+   "shard_index": 1008292493,
+   "tree_size": 4225160524,
+   "integrated_time": 1773896660,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1194210147,
+   "shard_index": 1072305885,
+   "tree_size": 4225160524,
+   "integrated_time": 1774805427,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1212624774,
+   "shard_index": 1090720512,
+   "tree_size": 4225160524,
+   "integrated_time": 1775108036,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1320312596,
+   "shard_index": 1198408334,
+   "tree_size": 4225160524,
+   "integrated_time": 1776366393,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1342624988,
+   "shard_index": 1220720726,
+   "tree_size": 4225160524,
+   "integrated_time": 1776693701,
+   "kind": "hashedrekord",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1530677540,
+   "shard_index": 1408773278,
+   "tree_size": 4225160524,
+   "integrated_time": 1778733008,
+   "kind": "hashedrekord",
+   "seconds": 0.0008
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1537978265,
+   "shard_index": 1416074003,
+   "tree_size": 4225160524,
+   "integrated_time": 1778773906,
+   "kind": "dsse",
+   "seconds": 0.0008
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1768442438,
+   "shard_index": 1646538176,
+   "tree_size": 4225160524,
+   "integrated_time": 1781024053,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1870151030,
+   "shard_index": 1748246768,
+   "tree_size": 4225160524,
+   "integrated_time": 1781867732,
+   "kind": "hashedrekord",
+   "seconds": 0.0012
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1891002660,
+   "shard_index": 1769098398,
+   "tree_size": 4225160524,
+   "integrated_time": 1782012008,
+   "kind": "hashedrekord",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 1925844810,
+   "shard_index": 1803940548,
+   "tree_size": 4225160524,
+   "integrated_time": 1782215013,
+   "kind": "hashedrekord",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2083602518,
+   "shard_index": 1961698256,
+   "tree_size": 4225160524,
+   "integrated_time": 1783304301,
+   "kind": "dsse",
+   "seconds": 0.0009
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2120472099,
+   "shard_index": 1998567837,
+   "tree_size": 4225160524,
+   "integrated_time": 1783546552,
+   "kind": "dsse",
+   "seconds": 0.0011
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2223510358,
+   "shard_index": 2101606096,
+   "tree_size": 4225160524,
+   "integrated_time": 1784790501,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2357466260,
+   "shard_index": 2235561998,
+   "tree_size": 4225160524,
+   "integrated_time": 1786003492,
+   "kind": "hashedrekord",
+   "seconds": 0.001
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2732020564,
+   "shard_index": 2610116302,
+   "tree_size": 4225160524,
+   "integrated_time": 1788649353,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 2822900938,
+   "shard_index": 2700996676,
+   "tree_size": 4225160524,
+   "integrated_time": 1789339517,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3044540713,
+   "shard_index": 2922636451,
+   "tree_size": 4225160524,
+   "integrated_time": 1790901969,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3247962296,
+   "shard_index": 3126058034,
+   "tree_size": 4225160524,
+   "integrated_time": 1791946852,
+   "kind": "hashedrekord",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3252035569,
+   "shard_index": 3130131307,
+   "tree_size": 4225160524,
+   "integrated_time": 1791994831,
+   "kind": "dsse",
+   "seconds": 0.001
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3471218725,
+   "shard_index": 3349314463,
+   "tree_size": 4225160524,
+   "integrated_time": 1792968537,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3619424566,
+   "shard_index": 3497520304,
+   "tree_size": 4225160524,
+   "integrated_time": 1793506426,
+   "kind": "hashedrekord",
+   "seconds": 0.0008
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3723239559,
+   "shard_index": 3601335297,
+   "tree_size": 4225160524,
+   "integrated_time": 1793990137,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3937051494,
+   "shard_index": 3815147232,
+   "tree_size": 4225160524,
+   "integrated_time": 1794871365,
+   "kind": "dsse",
+   "seconds": 0.0014
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 3960515452,
+   "shard_index": 3838611190,
+   "tree_size": 4225160524,
+   "integrated_time": 1794974327,
+   "kind": "dsse",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 4182223161,
+   "shard_index": 4060318899,
+   "tree_size": 4225160524,
+   "integrated_time": 1795975776,
+   "kind": "hashedrekord",
+   "seconds": 0.0007
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 4274096761,
+   "shard_index": 4152192499,
+   "tree_size": 4225160524,
+   "integrated_time": 1796507214,
+   "kind": "dsse",
+   "seconds": 0.0006
+  },
+  {
+   "ok": true,
+   "errors": [],
+   "log_index": 4274662707,
+   "shard_index": 4152758445,
+   "tree_size": 4225160524,
+   "integrated_time": 1796518416,
+   "kind": "hashedrekord",
+   "seconds": 0.0006
+  }
+ ],
+ "tamper": [
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  },
+  {
+   "proof_hash": false,
+   "body": false,
+   "checkpoint_root": false,
+   "set_time": false
+  }
+ ],
+ "R-1": true,
+ "R-2": true,
+ "kinds": {
+  "dsse": 20,
+  "hashedrekord": 10
+ },
+ "tree_sizes": {
+  "4225160524": 30
+ },
+ "seconds_median": 0.0007,
+ "R-3": "\ubcf4\ub958(\ub300\ud45c \uc2b9\uc778 \ub300\uae30 \u2014 \uacf5\uac1c \ub85c\uadf8 \ub4f1\ub85d\uc740 \uc9c0\uc6b8 \uc218 \uc5c6\uc74c)",
+ "post_hoc_active_shard_check": [
+  {
+   "index": 4417326335,
+   "ok": true,
+   "tree_size": 70538331,
+   "kind": "dsse",
+   "errors": []
+  },
+  {
+   "index": 4416326340,
+   "ok": true,
+   "tree_size": 70538396,
+   "kind": "dsse",
+   "errors": []
+  }
+ ]
+}

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from . import canonical
+from .requant import load_recipe
 
 from . import components, keyed
 
@@ -32,8 +33,15 @@ SWAP_IN = 0.25      # ... unless the candidate's norm reaches this share of the 
                     # Measured on OLMoE: INT4 asym lifts dead slots to <= 8.4%; a real neuron is ~100%.
 
 
+def _is_remote(model) -> bool:
+    return isinstance(model, str) and model.startswith("hf:")
+
+
 def _components_of(model) -> dict | None:
     """Non-weight parts of a model directory or GGUF file (None for in-memory checkpoints)."""
+    st = getattr(model, "_stream", None)
+    if st is not None:                       # dev22: streamed from the hub, parts from the streamed small files
+        return st.components()
     if hasattr(model, "names"):
         return None
     pth = Path(model)
@@ -45,6 +53,9 @@ def _components_of(model) -> dict | None:
 def _open(model):
     if hasattr(model, "names"):
         return model
+    if _is_remote(model):                    # dev22 (STR1): hf:owner/repo@rev, read over the network
+        from .remote import open_stream
+        return open_stream(model)
     from .formats import open_model
     return open_model(model)
 
@@ -108,12 +119,25 @@ def fingerprint_model(ckpt, p: Plan | None = None, k: int = DEFAULT_K, seed: int
     return p, uid, fps, sk, nm
 
 
+def _weight_files(model_dir: Path, origin: str) -> dict:
+    """SHA-256 of each weight file as distributed (dev20). For a GGUF file the origin hash already is that."""
+    from .manifest import sha256_file as _sha
+    if model_dir.is_file():
+        return {model_dir.name: origin if model_dir.suffix == ".gguf" else _sha(model_dir)}
+    fs = sorted(model_dir.glob("*.safetensors")) or sorted(model_dir.glob("*.gguf"))
+    return {f.name: (origin if f.suffix == ".gguf" and len(fs) == 1 else _sha(f)) for f in fs}
+
+
 def mint(model_dir, out: str | Path | None = None, name: str | None = None, license: str = "unknown",
          key_path: str | Path | None = None, profile: str = "generic",
          with_sketch: bool = True, derived_from: str | Path | None = None,
          derived_from_pubkey: str | None = None, with_components: bool = True,
-         with_canonical: bool = True) -> dict:
+         with_canonical: bool = True, quant_recipe: dict | str | Path | None = None,
+         model_released: str | None = None) -> dict:
     """Fingerprint a checkpoint (safetensors, GPTQ, AWQ or GGUF) into a signed package.
+
+    dev20: the manifest also records the SHA-256 of every weight file (model.files, so an OpenSSF model signature
+    can be matched to the ledger file by file) and, when given, the model's release date (model.released).
 
     derived_from: package of the master this release was made from (e.g. a GGUF
     quantized from a signed safetensors master). The master's ref, its verify
@@ -125,18 +149,25 @@ def mint(model_dir, out: str | Path | None = None, name: str | None = None, lice
         "generic",
     ):
         raise ValueError(f"profile {profile!r} is not available in this build")
-    model_dir = Path(model_dir)
+    remote = _is_remote(model_dir)
+    if remote and not out:
+        raise ValueError("an hf: model needs an output package directory")
+    model_dir = model_dir if remote else Path(model_dir)
     ckpt = _open(model_dir)
     pkg = Path(out) if out else (model_dir if model_dir.is_dir() else model_dir.parent) / ".aibom"
     pkg.mkdir(parents=True, exist_ok=True)
+    stream = getattr(ckpt, "_stream", None)
+    if stream is not None:
+        stream.file_hashes()                 # pass 1: every repository file once (weights for model.files, parts)
     origin = ckpt.origin_hash()
     p = make_plan(ckpt)
     keyed_seeds, keyed_sink, keyed_commit = None, [], None
-    canon = {} if (with_sketch and with_canonical) else None
+    canon_off = canonical.norm_scheme(ckpt)["off"] if (with_sketch and with_canonical) else None
+    canon = {} if (with_sketch and with_canonical and not canon_off) else None
     p, uid, fps, sk, nm = fingerprint_model(ckpt, p, with_sketch=with_sketch, keyed_seeds=keyed_seeds,
                                             keyed_sink=keyed_sink, canonical_out=canon)
     tc = time.time()
-    comps = _components_of(model_dir) if with_components else None
+    comps = _components_of(ckpt if stream is not None else model_dir) if with_components else None
     cuids, cfps, _ = components.rows(comps) if comps else ([], [], [])
     comp_s = time.time() - tc
     n_w = len(uid)
@@ -151,7 +182,7 @@ def mint(model_dir, out: str | Path | None = None, name: str | None = None, lice
     n = len(u_all)
     led = Ledger(u_all, np.full(n, Status.ACTIVE, np.uint8), np.zeros(n, np.uint16),
                  weight_fp_b3=f_all, sketch=sk_all, norm_f16=nm_all, sketch_c=skc_all, norm_c=nmc_all).sorted()
-    name = name or model_dir.name
+    name = name or (f"{stream.repo}@{stream.revision_sha[:10]}" if stream is not None else model_dir.name)
     origins = [{"ref": 0, "name": name, "origin_hash": origin, "license": license}]
     derivation = None
     if derived_from:
@@ -171,6 +202,10 @@ def mint(model_dir, out: str | Path | None = None, name: str | None = None, lice
     if comps:
         components.write(pkg, comps)
     n_params = int(sum(np.prod(ckpt.shape(x)) for x in ckpt.names()))
+    weight_files = stream.weight_files() if stream is not None else _weight_files(model_dir, origin)
+    if model_released is not None:
+        from datetime import datetime
+        datetime.fromisoformat(str(model_released).replace("Z", "+00:00"))     # ISO 8601 date or date-time
     manifest = {
         "model": {"name": name, "license": license, "origin_hash": origin,
                   "architecture": p.architecture,
@@ -178,12 +213,16 @@ def mint(model_dir, out: str | Path | None = None, name: str | None = None, lice
                   "dtypes": sorted({ckpt.dtype(x) for x in ckpt.names()}),
                   "dtypes_core": _core_dtypes(ckpt),
                   "n_params": n_params,
+                  **({"files": weight_files} if weight_files else {}),
+                  **({"released": str(model_released)} if model_released else {}),
                   **({"tie_word_embeddings": ckpt.config["tie_word_embeddings"]}
                      if isinstance(ckpt.config.get("tie_word_embeddings"), bool) else {})},
         "profile": profile,
+        **({"quant_recipe": load_recipe(quant_recipe)} if quant_recipe else {}),
         "sketch": None if not with_sketch else {"alg": "rademacher-int8", "seed": DEFAULT_SEED,
                                                 "k": DEFAULT_K, "scale": SCALE,
-                                                **({"canonical": {"version": canonical.VERSION}} if canon else {})},
+                                                **({"canonical": {"version": canonical.VERSION, **({"norm": "1+gamma"} if canonical.norm_scheme(ckpt)["offset"] else {})}} if canon else
+                                                   {"canonical": {"off": canon_off}} if canon_off else {})},
         "origins": origins,
         "slots": {"total": n, **p.counts(), **({"component": len(cuids)} if cuids else {})},
         "tensor_slots": {str(k_): v_ for k_, v_ in tensor_slot_names(p).items()},
@@ -209,6 +248,10 @@ def mint(model_dir, out: str | Path | None = None, name: str | None = None, lice
     if comps is not None:
         out_["components"] = {"count": len(comps), "seconds": round(comp_s, 3),
                               "present": manifest.get("components", {}).get("present")}
+    if stream is not None:
+        out_["stream"] = {"repo": stream.repo, "revision": stream.revision_sha, "bytes_read": stream.bytes_read,
+                          "repo_bytes": stream.repo_bytes, "passes": round(stream.bytes_read / max(stream.repo_bytes, 1), 2)}
+        stream.close()
     return out_
 
 
@@ -345,8 +388,12 @@ def diff(model_a, model_b, top: int = 15) -> dict:
 
 def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
            uncertain: float = UNCERTAIN, norm_tol: float = NORM_TOL, list_max: int = 25,
-           precomputed=None) -> dict:
+           precomputed=None, permutation: bool = False, perm_table: bool = False) -> dict:
     """Check a (possibly re-quantized) checkpoint against a signed package.
+
+    permutation=True (dev19): first relabel the candidate's neurons, heads and experts to the recorded slots
+    they match (permute.align), so a function-preserving re-ordering is judged as the same slots; the verdict
+    then carries a _permuted suffix and result["permutation"] reports the mapping.
 
     Exact fingerprints prove bit identity; sketches prove each slot is still the
     recorded slot after precision changes; mismatching slots are listed.
@@ -392,6 +439,13 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
                 spare += 1
             renamed[int(uid[i])] = name
         cand_names = renamed
+    perm = None
+    if permutation:
+        from . import permute
+        tp = time.time()
+        uid, perm = permute.align(led, np.asarray(uid, dtype=np.uint64), fps, sk, nm, canon, match, norm_tol,
+                                  table=perm_table)
+        perm["seconds"] = round(time.time() - tp, 3)
     cand = {int(u): i for i, u in enumerate(uid)}
     common = [u for u in cand if u in idx]
     missing = [u for u in idx if u not in cand and (u >> 60) != UnitType.COMPONENT]
@@ -516,9 +570,14 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
         dropped = _precision_dropped(manifest, _core_dtypes(ckpt))
         all_exact = result["exact_slots"] == len(common) and not missing and not extra
         result["verdict"] = ("requantized" if dropped else "exact") if all_exact else "modified"
+    if perm is not None:
+        perm["adopted"] = bool(perm["slots_moved"] > 0 and result["verdict"] in ("exact", "requantized", "modified"))
+        if perm["adopted"]:
+            result["verdict"] += "_permuted"
+        result["permutation"] = perm
     rec_comps = components.read(pkg)
     tc = time.time()
-    cand_comps = _components_of(model) if rec_comps is not None else None
+    cand_comps = _components_of(ckpt if getattr(ckpt, "_stream", None) is not None else model) if rec_comps is not None else None
     if cand_comps is not None:
         cd = components.diff(rec_comps, cand_comps)
         result["components"] = {**cd, "verdict": "same" if not (cd["changed"] or cd["added"] or cd["removed"]) else "changed",

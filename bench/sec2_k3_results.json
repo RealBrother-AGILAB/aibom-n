@@ -1,0 +1,70 @@
+{
+ "genuine": {
+  "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e": {
+   "ok": true,
+   "errors": [],
+   "index": 14,
+   "tree_size": 15,
+   "package_ok": true,
+   "issuer_conflict": false
+  },
+  "HuggingFaceTB/SmolLM2-135M@93efa2f097": {
+   "ok": true,
+   "errors": [],
+   "index": 15,
+   "tree_size": 16,
+   "package_ok": true,
+   "issuer_conflict": false
+  }
+ },
+ "A4a": {
+  "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e": {
+   "rejected": true,
+   "errors": [
+    "proof leaf does not match this package: manifest_sha256",
+    "proof leaf does not match this package: issuer_pubkey"
+   ],
+   "package_signature_ok": true
+  },
+  "HuggingFaceTB/SmolLM2-135M@93efa2f097": {
+   "rejected": true,
+   "errors": [
+    "proof leaf does not match this package: manifest_sha256",
+    "proof leaf does not match this package: issuer_pubkey"
+   ],
+   "package_signature_ok": true
+  }
+ },
+ "A4b": {
+  "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e": {
+   "rejected": true,
+   "errors": [
+    "tree head is not signed by the trusted log key"
+   ]
+  },
+  "HuggingFaceTB/SmolLM2-135M@93efa2f097": {
+   "rejected": true,
+   "errors": [
+    "tree head is not signed by the trusted log key"
+   ]
+  }
+ },
+ "A4c": {
+  "Qwen/Qwen2.5-1.5B-Instruct@989aa7980e": {
+   "proof_ok": true,
+   "issuer_conflict": true,
+   "is_first_issuer": false,
+   "issuers": 2,
+   "genuine_still_first_issuer": true
+  },
+  "HuggingFaceTB/SmolLM2-135M@93efa2f097": {
+   "proof_ok": true,
+   "issuer_conflict": true,
+   "is_first_issuer": false,
+   "issuers": 2,
+   "genuine_still_first_issuer": true
+  }
+ },
+ "log_size": 33,
+ "K-3": true
+}

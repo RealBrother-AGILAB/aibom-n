@@ -30,7 +30,20 @@ def open_model(path, gguf_unpermute: str = "auto"):
         if len(files) != 1:
             raise ValueError(f"{p}: several .gguf files, pass one explicitly")
         return GGUFCheckpoint(files[0], gguf_unpermute)
-    ck = Checkpoint(p)
+    from .readers.merged import MergedView, is_merged
+    ck = _open_safetensors(p)
+    if is_merged(ck.names()):              # dev21: GraniteMoE / Phi-3 merged projections -> separate tensors
+        return MergedView(ck)
+    return ck
+
+
+def _open_safetensors(p: Path):
+    return apply_views(Checkpoint(p))
+
+
+def apply_views(ck):
+    """Quantized-format readers and fused-expert views over a safetensors checkpoint (local, or header-only
+    remote.HFHeaders: the views need names, shapes and config only until values are read)."""
     from .readers import _qc as _rq, detect
     cls = detect(ck)                       # FP8 (native / compressed-tensors), NVFP4 (ModelOpt / CT), MXFP4
     view = cls(ck, _rq(ck)) if cls is not None else None
@@ -48,8 +61,11 @@ def open_model(path, gguf_unpermute: str = "auto"):
 def _quant_config(ck: Checkpoint) -> dict:
     qc = dict(ck.config.get("quantization_config") or {})
     for f in ("quantize_config.json", "quantization_config.json"):
-        fp = ck.root / f
-        if fp.exists():
+        extra = (getattr(ck, "extra_json", None) or {}).get(f)
+        fp = ck.root / f if ck.root is not None else None
+        if extra is not None:
+            qc = {**extra, **qc}
+        elif fp is not None and fp.exists():
             qc = {**json.loads(fp.read_text()), **qc}
     return qc
 
@@ -170,6 +186,14 @@ _GGUF_EXPERTS = {"ffn_gate_exps": "gate_proj", "ffn_up_exps": "up_proj", "ffn_do
 _ROPE_PERMUTED = {"llama", "mistral", "granite", "granitemoe"}   # converters that permute q/k rows
 
 
+def _ne(t) -> list[int]:
+    """GGUF dimensions (innermost first) without the trailing 1s that newer writers pad to 4 dims (dev18)."""
+    ne = [int(x) for x in t.shape]
+    while len(ne) > 1 and ne[-1] == 1:
+        ne.pop()
+    return ne
+
+
 def _unpermute(w: np.ndarray, n_head: int) -> np.ndarray:
     """Inverse of llama.cpp's convert permute (interleaved RoPE -> HF half-split)."""
     shape = w.shape
@@ -202,7 +226,7 @@ class GGUFCheckpoint:
             name = t.name
             m = re.match(r"^blk\.(\d+)\.(ffn_gate_exps|ffn_up_exps|ffn_down_exps)\.weight$", name)
             if m:
-                ne = int(t.shape[-1])         # GGUF shape is reversed: [in, out, n_expert]
+                ne = int(_ne(t)[-1])          # GGUF shape is reversed: [in, out, n_expert]
                 for e in range(ne):
                     self._t[f"model.layers.{m.group(1)}.mlp.experts.{e}.{_GGUF_EXPERTS[m.group(2)]}.weight"] = (t, e)
                 continue
@@ -234,7 +258,7 @@ class GGUFCheckpoint:
 
     def shape(self, n):
         t, e = self._t[n]
-        s = tuple(int(x) for x in reversed(list(t.shape)))
+        s = tuple(reversed(_ne(t)))
         return s[1:] if e is not None else s
 
     def dtype(self, n):
@@ -246,10 +270,15 @@ class GGUFCheckpoint:
 
     def f32(self, n):
         t, e = self._t[n]
-        a = self._gguf.quants.dequantize(t.data, t.tensor_type).astype(np.float32)
-        a = a.reshape(tuple(int(x) for x in reversed(list(t.shape))))
         if e is not None:
-            a = a[e]
+            # one expert of a stacked tensor: dequantize only its slice, not all experts each time (dev19;
+            # OLMoE has 64 experts per tensor)
+            ne = _ne(t)                                  # [in, out, n_expert]
+            raw = np.asarray(t.data).reshape(ne[2], ne[1], -1)[e]
+            a = self._gguf.quants.dequantize(raw, t.tensor_type).astype(np.float32).reshape(ne[1], ne[0])
+        else:
+            a = self._gguf.quants.dequantize(t.data, t.tensor_type).astype(np.float32)
+            a = a.reshape(tuple(reversed(_ne(t))))
         if self.permuted and n.endswith(("self_attn.q_proj.weight", "self_attn.q_proj.bias")):
             a = _unpermute(a, self.config["num_attention_heads"])
         elif self.permuted and n.endswith(("self_attn.k_proj.weight", "self_attn.k_proj.bias")):

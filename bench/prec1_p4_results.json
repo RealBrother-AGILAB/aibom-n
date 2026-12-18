@@ -1,0 +1,24 @@
+{
+ "returncode": 0,
+ "seconds": 291.2,
+ "peak_rss_gb": 4.943,
+ "reader": {
+  "reader": "Nvfp4ModelOpt",
+  "tensors": 399,
+  "derived": 828
+ },
+ "stderr_tail": null,
+ "slots": {
+  "total": 443961,
+  "head": 1152,
+  "kv": 288,
+  "ffn": 442368,
+  "tensor": 147,
+  "component": 6
+ },
+ "dtypes_core": [
+  "BF16",
+  "NVFP4"
+ ],
+ "P-4": true
+}
