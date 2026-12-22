@@ -24,6 +24,14 @@ mismatches by layer: L10: 20, L20: 5
 
 ## Install
 
+From the release wheel (Python >= 3.10):
+
+```
+pip install https://github.com/RealBrother-AGILAB/aibom-n/releases/download/v0.2.0.dev23/aibom_n-0.2.0.dev23-py3-none-any.whl
+```
+
+From a clone of this repository:
+
 ```
 pip install -e .            # Python >= 3.10
 pip install -e .[test]      # + pytest, CycloneDX schema validator
