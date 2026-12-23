@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import canonical
+from . import canonical, siblings
 from .requant import load_recipe
 
 from . import components, keyed
@@ -498,13 +498,16 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
         result["non_exact"] = [str(SlotId.from_uid(u)) for u in non_exact]
     if led.sketch is not None:
         cos = sketch_cosine(led.sketch[li], sk[ci])
-        lr = np.abs(np.log(norm_ratio(led.norm_f16[li], nm[ci])))
+        l_ = np.log(norm_ratio(led.norm_f16[li], nm[ci]))
+        lr, d_ = np.abs(l_), 1.0 - cos                 # d_, l_: what siblings.compare looks at
+        d_plain, l_plain = d_, l_
         ok_plain = exact | ((cos >= match) & (lr <= norm_tol))
         ok = ok_plain
         if canon:
             # canonical v1: the same slot after scale folding (AWQ-style) still sketches alike
             cos_c = sketch_cosine(led.sketch_c[li], canon["sk"][ci])
-            lr_c = np.abs(np.log(norm_ratio(led.norm_c[li], canon["nm"][ci])))
+            l_ = np.log(norm_ratio(led.norm_c[li], canon["nm"][ci]))
+            lr_c, d_ = np.abs(l_), 1.0 - cos_c
             ok = ok_plain | ((cos_c >= match) & (lr_c <= norm_tol))
             result["canonical"] = {"version": canonical.VERSION,
                                    "matched_only_canonical": int((ok & ~ok_plain & ~revoked).sum()),
@@ -513,13 +516,32 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
             cos = np.maximum(cos, cos_c)
         rec = led.norm_f16[li].astype(np.float64)
         keys = np.array([int(u) >> 32 for u in common], dtype=np.int64)      # (unit_type, layer, block)
-        med = np.zeros(len(common))
-        order = np.argsort(keys, kind="stable")
-        bounds = np.flatnonzero(np.diff(keys[order])) + 1
-        for grp in np.split(order, bounds):
-            med[grp] = np.median(rec[grp])
-        low = ~ok & (rec < LOW_ENERGY * med) & (nm[ci].astype(np.float64) < SWAP_IN * med)
-        unc = ~ok & ~low & (cos >= uncertain)
+        med = siblings.group_median(rec, keys)
+        # dev30 (SEC3): in a copy of another precision every slot loses its exact fingerprint, and the fixed rule above
+        # also passes a neuron whose output was set to zero. Such a slot stands out among its siblings.
+        cand_dtypes = _core_dtypes(ckpt)
+        same_precision = cand_dtypes == manifest["model"].get("dtypes_core", manifest["model"].get("dtypes"))
+        old_ok, altered = ok, np.zeros(len(common), bool)
+        if not same_precision and len(common):
+            judged = ~exact & ((keys >> 28) != UnitType.TENSOR) & ~revoked
+            like, off, coarse = siblings.compare(d_, l_, keys)
+            fine = judged & ~coarse
+            weak = np.zeros(len(common), bool)         # a part quantization may zero: reported as near-dead, not judged
+            if canon:
+                rec_c = led.norm_c[li].astype(np.float64)
+                # as a whole vector the slot moved no more than its siblings: the part that is off carried next to
+                # nothing, and coarse quantization zeroes such parts too, so this alone is not called altered
+                off &= ~(old_ok & siblings.compare(d_plain, l_plain, keys)[0])
+                weak = fine & old_ok & ~like & (rec_c < LOW_ENERGY * siblings.group_median(rec_c, keys))
+            ok = old_ok & ~(fine & ~like)
+            altered = fine & ~ok & off & ~weak
+            result["siblings"] = {"basis": "canonical" if canon else "plain", "judged_slots": int(fine.sum()),
+                                  "too_coarse_slots": int((judged & coarse).sum())}
+        else:
+            weak = np.zeros(len(common), bool)
+        low = weak | ~ok & (rec < LOW_ENERGY * med) & (nm[ci].astype(np.float64) < SWAP_IN * med)
+        altered &= ~low & (cos >= uncertain)           # below that the slot is another one, not an altered one
+        unc = ~ok & ~low & ~altered & (cos >= uncertain)
         bad = ~ok & ~low & ~unc
         active = ~revoked
         is_tensor = np.array([SlotId.from_uid(u).unit_type == UnitType.TENSOR for u in common])
@@ -531,6 +553,7 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
         result.update({
             "matched_slots": int((ok & active).sum()), "uncertain_slots": int((unc & active).sum()),
             "mismatched_slots": int((bad & active).sum()),
+            "altered_slots": int((altered & active).sum()),
             "low_energy_slots": int((low & active).sum()),
             "match_share_core": round(float(ok[core].mean()), 6) if core.any() else None,
             "match_share_basis": share_basis,
@@ -538,19 +561,18 @@ def verify(model, pkg, trusted_pubkey: str | None = None, match: float = MATCH,
             "sketch_cosine_median": round(float(np.median(cos[active])), 4) if active.any() else None,
         })
         origin = manifest["model"]["origin_hash"]
-        flagged = [(common[j], float(cos[j]), "mismatch" if bad[j] else "uncertain")
+        flagged = [(common[j], float(1.0 - d_[j] if old_ok[j] else cos[j]),
+                    "altered" if altered[j] else "mismatch" if bad[j] else "uncertain")
                    for j in np.where((bad | unc) & active)[0]]
         flagged.sort(key=lambda t: t[1])
         result["flagged"] = [{"uri": make_uri(origin, SlotId.from_uid(u)), "slot": str(SlotId.from_uid(u)),
                               "cosine": round(c, 4), "state": st} for u, c, st in flagged[:list_max]]
         by_layer: dict[str, int] = defaultdict(int)
         for u, _, st in flagged:
-            if st == "mismatch":
+            if st != "uncertain":
                 by_layer[str(SlotId.from_uid(u).layer_id)] += 1
         result["mismatch_by_layer"] = dict(sorted(by_layer.items(), key=lambda kv: -kv[1]))
         share = result["match_share_core"] or 0.0
-        cand_dtypes = _core_dtypes(ckpt)
-        same_precision = cand_dtypes == manifest["model"].get("dtypes_core", manifest["model"].get("dtypes"))
         result["candidate_dtypes"] = cand_dtypes
         if result["exact_slots"] == len(common) and not missing and not extra:
             # fingerprints are taken on fp32 values; a float64 tensor cut to float32 keeps them,

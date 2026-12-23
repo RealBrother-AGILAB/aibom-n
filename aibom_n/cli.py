@@ -315,6 +315,14 @@ def cmd_verify(a):
                          f"canonical cos min {cn['cosine_min']}, median {cn['cosine_median']})")
         if r.get("low_energy_slots"):
             lines.append(f"          {r['low_energy_slots']:,} near-dead slots changed by quantization (not judged)")
+        if r.get("altered_slots"):
+            lines.append(f"          {r['altered_slots']:,} of the mismatched are altered: still the recorded slot in part, but off "
+                         "while the rest of the layer is fine (a part switched off, rescaled or replaced)")
+        if r["uncertain_slots"]:
+            lines.append("          uncertain slots cannot be settled from the ledger: compare them with the base weights")
+        if (r.get("siblings") or {}).get("too_coarse_slots"):
+            lines.append(f"          {r['siblings']['too_coarse_slots']:,} slots are quantized too coarsely to tell a switched-off "
+                         "part from quantization")
         if r["flagged"]:
             lines.append("flagged:")
             lines += [f"  {f['state']:<9} {f['slot']:<24} cos {f['cosine']:+.3f}" for f in r["flagged"][:10]]

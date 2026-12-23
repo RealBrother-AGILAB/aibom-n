@@ -27,7 +27,7 @@ mismatches by layer: L10: 20, L20: 5
 From the release wheel (Python >= 3.10):
 
 ```
-pip install https://github.com/RealBrother-AGILAB/aibom-n/releases/download/v0.2.0.dev23/aibom_n-0.2.0.dev23-py3-none-any.whl
+pip install https://github.com/RealBrother-AGILAB/aibom-n/releases/download/v0.2.0.dev30/aibom_n-0.2.0.dev30-py3-none-any.whl
 ```
 
 From a clone of this repository:
@@ -146,6 +146,10 @@ AutoRound GPTQ/AWQ, AutoGPTQ 2-bit), checked against a package minted from the o
 
 The same Q4_K_M file checked against an unrelated model's package (SmolLM-135M): `unrelated`.
 
+The table was measured with 0.2.0.dev23. The twelve GGUF Q8_0 to Q2_K, GPTQ int4 and AWQ releases were checked again
+with the dev30 rule (siblings comparison): the same verdicts, 0 mismatched, at most 8 slots uncertain. The same twelve
+releases with the output weights of 50 FFN neurons set to zero: all 50 named, verdict `partially_foreign`.
+
 SmolLM2-135M (BF16, 46,502 slots) as the signed master. Details and reproduction in
 [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
@@ -166,6 +170,10 @@ SmolLM2-135M (BF16, 46,502 slots) as the signed master. Details and reproduction
 
 - Below 3 bits the slots themselves are damaged: a 2-bit GPTQ release gives median cosine 0.85 and flags
   16 slots. Verifying 2-bit releases against a master is out of range; sign the release itself instead.
+- A slot of a quantized copy is compared with the fixed rule and with its siblings (same unit type, layer and block;
+  dev30). Not detected: small edits, an output scaled by less than about a third, 3-bit and coarser copies, and a
+  change made to half a layer at once. `uncertain` slots cannot be settled from the ledger; compare them with the
+  base weights.
 - Near-dead slots (norm under 10% of their group median) are not judged after lossy quantization
   unless their norm grows to a real neuron's size; see docs/BENCHMARK.md for why.
 - A sketch cannot tell a light fine-tune from a re-quantization: an Instruct GGUF checked against the base

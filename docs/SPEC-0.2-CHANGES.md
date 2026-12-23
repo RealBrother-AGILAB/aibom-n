@@ -20,6 +20,22 @@ Added in 0.2.0.dev4:
   that change (shapes and dtypes are unchanged, so headers and offsets stay valid). Memory is bounded by the touched slot
   groups; a restore gives byte-identical shard files.
 
+Changed in 0.2.0.dev30 (SEC3, `verify` on copies of another precision; packages and issued values are unchanged):
+
+- Until dev23 a slot of a quantized copy matched when the plain or the canonical sketch met one fixed rule (cosine 0.80,
+  norm within 15%). A neuron whose output weights were zeroed before quantization often met it: under Q8_0 1% to 69% of
+  such neurons passed, depending on model and layer. dev30 also compares each slot with its siblings (same unit type,
+  layer and block); see `aibom_n/siblings.py` for the limits.
+- New state `altered` (counted in `mismatched_slots`, listed in `flagged`, total in `altered_slots`): part of the slot is
+  off while its siblings are fine. `uncertain` now also covers slots the ledger alone cannot settle. `siblings` in the
+  result says which sketch was used, how many slots were judged, and how many were quantized too coarsely for the test.
+- A copy that was called `requantized` can therefore be called `partially_foreign` now. Existing packages need no
+  re-issue or new signature; the comparison uses columns they already have.
+- Checked on twelve public copies of SmolLM2-135M-Instruct (GGUF, GPTQ, AWQ): all `requantized`, none altered, at most 8 of
+  46,502 slots uncertain. With 50 neurons switched off, the old rule kept the verdict `requantized`; dev30 names all 50.
+- Not detected: small edits, an output scaled by less than about a third, 3-bit and coarser copies, and a change made to
+  half a layer at once.
+
 Added in 0.2.0.dev23 (portability; no change to the package format, hashes or verdicts):
 
 - Text files are read and written as UTF-8 with LF line ends on every platform, so `skills`, `skills-import` and `export`
