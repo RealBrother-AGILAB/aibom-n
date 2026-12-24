@@ -196,6 +196,8 @@ SmolLM2-135M (BF16, 46,502 slots) as the signed master. Details and reproduction
 ## Spec
 
 Changes from v0.1 are listed in [docs/SPEC-0.2-CHANGES.md](docs/SPEC-0.2-CHANGES.md).
+How to record the result of a weight check (a quantized release against its master) with existing CycloneDX
+fields is described in [docs/cyclonedx-weight-check.md](docs/cyclonedx-weight-check.md).
 
 ## License
 
